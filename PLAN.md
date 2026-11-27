@@ -57,26 +57,30 @@ source; no personal data in the repo.
   AI agent (console only). Sign-in is a human step. Reading outside senders' mail prompts "allow once".
 - **Ask Maps** (16 Nov 2026) builds itineraries in the Google Maps app; no API. It's the baseline to beat.
 
-## Built (v0.2)
+## Built (v0.3)
 
-`gtt`: doctor, sky, holidays, dates, moon, route, matrix, places, verify (a made-up name is "not_found", not a
-nearby place), weather, fetch, cite, check (meals, transfers, drive hours, sky, filler nights, familiar/done,
-booking windows, altitude/hill/heat/mobility, budget, grades), cost, profile, reviews (audit, import-gosom), reddit,
-youtube, flights, mail, calendar, image, sources (212 by need/region), recipe (sites with no API), picker + choices
-(two-person voting page), trip (now / day sheet / ledger), browser (user's Chrome, one DevTools prompt per session),
-mcp. Host fetch relay (`GTT_FETCH_CMD`/`GTT_FETCH_FILE`) so the app's own fetch tool can feed gtt in sandboxes.
-`SKILL.md` (~90 lines) + references (method, evidence, memory, trip-schema, tools-and-setup, harnesses), trip and
-picker templates, `install.sh` (all apps + zip), 21 offline tests, 5 eval tasks.
+`gtt` (33 commands): doctor, sky, holidays, dates, moon, season, route, matrix, places, verify, weather, fetch, cite,
+check, cost, profile, reviews, reddit, youtube, flights, hotels, watch, mail, calendar, image, sources, recipe,
+picker, choices, trip (now/day/ledger), browser (start/stop/login/page/fetch/status), mcp.
 
-Verified live on 27 Nov 2026: Google Routes (optimised order, matrix), Places (status, ratings; one key for Routes,
-Places and Maps tools), OSRM, Nominatim, Open-Meteo forecast and ERA5 normals, timeanddate holidays (77 for India
-2027), Arctic Shift, fli (Google Flights), yt-dlp search, page fetch/cite (incl. official permit portals), gwscli
-read-only Gmail/Calendar.
+- **Browser**: gtt's own Chrome profile, headless, started on demand: no window, no DevTools prompt. Visible only
+  for `gtt browser login` (the user signs in once; cookies persist). User's everyday Chrome is opt-in.
+- **Fetch escalation**: plain HTTP -> host fetcher (GTT_FETCH_MCP / CMD / FILE) -> headless Chrome, with the route
+  recorded; block pages are detected, not returned as content.
+- **Hotels**: structured cards from Agoda (IDs from its suggest endpoint), Booking.com and Goibibo.
+- **Checker**: meals, transfers, drive hours, overlaps, sky, filler nights, familiar/done, booking windows, seasonal
+  closures (catalog/seasons.json, sourced), altitude/hill/heat/mobility, budget, evidence grades.
+- **Picker**: embedded photos (visitor/brochure/unverified, source, date), offline route sketch + Maps link, votes.
+- **Price watch** with drop alerts; cron line documented.
+- SKILL.md ~95 lines; 12 recipes, 212 sources, 8 season entries; 27 offline tests; 5 eval tasks.
 
-Realities found: Reddit's JSON answers 403 even in a logged-in browser and its API needs manual approval, so Reddit
-goes through Arctic Shift. Google's text search returns nearby places when a name doesn't exist; verify requires a
-name match. Train data has no free plain-HTTP route (IRCTC, erail and ConfirmTkt availability all need JavaScript or
-a paid key), so trains are recipes, not an adapter. Chrome shows a DevTools permission prompt per connection.
+Verified live 2026-11-27/28: Google Routes and Places (one key), OSRM, Nominatim, Open-Meteo, timeanddate holidays,
+Arctic Shift, fli, yt-dlp, gwscli read-only, headless Booking/Agoda/Goibibo/IRCTC, web-search MCP relay (TechnoFino
+via its stealth browser).
+
+Realities: Reddit JSON is 403 even logged in (Arctic Shift instead). Google text search returns nearby places for
+unknown names (verify requires a name match). No free train-availability route (IRCTC recipe + login). MakeMyTrip
+blocks automation (Goibibo instead). Cloudflare sites need a stealth fetcher.
 
 ## Gaps closed from the earlier plan
 
@@ -87,12 +91,9 @@ oversized evaluation (10 runs, once).
 
 ## Next
 
-1. Run the 10 evals in Pi (see `evals/README.md`); fix what they expose.
-2. Picker: photos and a route map on the cards (images embedded, source and date shown); Hindi/local-language day sheet.
-3. Trains: a real adapter if a free source appears, else keep the IRCTC recipe; waitlist odds from ConfirmTkt pages.
-4. Visas and documents for trips abroad (Sherpa-style API or the MEA list as a recipe).
-5. Price watch after booking (refundable rates) as an optional background job.
-6. Festival dates, safari closures and permit seasons per region as a small curated file with sources.
+1. Run the 10 evals (below and `evals/README.md`); fix what they expose.
+2. More seasons entries and recipes as trips need them (each with a source).
+3. Local-language day sheet (Hindi/Gujarati) for drivers.
 
 ## Open questions
 

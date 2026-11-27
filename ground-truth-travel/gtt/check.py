@@ -114,6 +114,12 @@ def check(trip: dict) -> dict:
             if it.get("type") == "meal" and party["diet"] and it.get("diet_ok") is not True:
                 r.add("warning", "diet_unverified", where, f"not confirmed to suit: {', '.join(party['diet'])}",
                       "check the menu or recent reviews mentioning the diet; set diet_ok: true when confirmed")
+            if it.get("type") in ("experience", "transfer"):
+                from .calendar import season_issues
+                for si in season_issues(f"{it.get('name', '')} {it.get('place', '')} {it.get('to', '')}", date):
+                    sev = "error" if si["kind"] in ("closed", "outside_season") else "warning"
+                    r.add(sev, "seasonal_closure", where, f"{si['what']} ({si['window']})", "confirm on the official site; "
+                          "change the date or the plan" + (f" - {si['note']}" if si.get("note") else ""))
             if it.get("type") == "experience":
                 _check_experience(r, trip, it, date, where, familiar, party)
                 for t in [profile.tag(x) for x in it.get("tags", [])[:1]]:

@@ -14,8 +14,8 @@
   .who button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; }
   .who button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
   .totals { font-size:14px; color:var(--muted); }
-  main { padding:12px; display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; display:grid; gap:8px; }
+  main { padding:12px; display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; display:grid; gap:8px; align-content:start; }
   .card.vetoed { opacity:.55; } .card.agreed { background:var(--agree); } .card.split { background:var(--split); }
   .card h2 { margin:0; font-size:17px; }
   .sub { color:var(--muted); font-size:14px; }
@@ -33,6 +33,17 @@
   .note { font-size:13px; color:var(--muted); }
   details { font-size:14px; } summary { cursor:pointer; color:var(--muted); }
   .export { border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 12px; font-size:14px; cursor:pointer; }
+  .photos { display:flex; gap:6px; overflow-x:auto; scroll-snap-type:x mandatory; }
+  .photos figure { margin:0; flex:0 0 85%; scroll-snap-align:start; position:relative; }
+  .photos img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; display:block; }
+  .photos figcaption { font-size:12px; color:var(--muted); margin-top:2px; }
+  .tag { position:absolute; top:6px; left:6px; font-size:11px; padding:2px 6px; border-radius:6px; background:rgba(0,0,0,.65); color:#fff; }
+  .tag.brochure { background:var(--maybe); } .tag.visitor { background:var(--pick); }
+  #route { padding:12px; background:var(--card); border-bottom:1px solid var(--line); }
+  #route .map { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  #route svg { width:100%; max-width:420px; height:auto; display:block; background:#f2f2f4; border-radius:10px; }
+  #route ol { margin:0; padding-left:22px; font-size:14px; } #route li { margin:2px 0; } #route li span { color:var(--muted); }
+  #route a { font-size:14px; }
 </style>
 </head>
 <body>
@@ -42,6 +53,7 @@
   <div class="totals" id="totals"></div>
   <button class="export" id="export">Export choices</button>
 </header>
+<section id="route" class="hidden" aria-label="route"></section>
 <main id="grid"></main>
 <script>
 const DATA = /*__DATA__*/null;
@@ -74,6 +86,17 @@ function render() {
     const sub = document.createElement("div"); sub.className = "sub";
     sub.textContent = [o.sub, o.price ? fmt(o.price) : ""].filter(Boolean).join(" · "); card.appendChild(sub);
     if (o.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = o.note; card.appendChild(n); }
+    if ((o.photos || []).length) {
+      const strip = document.createElement("div"); strip.className = "photos";
+      for (const ph of o.photos) {
+        const f = document.createElement("figure"); const img = document.createElement("img");
+        img.src = ph.data; img.alt = o.name + (ph.kind ? " (" + ph.kind + " photo)" : ""); img.loading = "lazy"; f.appendChild(img);
+        const t = document.createElement("span"); t.className = "tag " + (ph.kind || ""); t.textContent = ph.kind === "visitor" ? "visitor photo" : ph.kind === "brochure" ? "brochure" : "unverified"; f.appendChild(t);
+        const cap = document.createElement("figcaption"); cap.textContent = [ph.source && ("source: " + ph.source.replace(/^https?:\/\//, "").slice(0, 40)), ph.date].filter(Boolean).join(" · "); f.appendChild(cap);
+        strip.appendChild(f);
+      }
+      card.appendChild(strip);
+    }
     const row = document.createElement("div"); row.className = "row";
     const vote = document.createElement("div"); vote.className = "vote"; vote.setAttribute("aria-label", "your vote");
     for (const [v, label] of [["pick", "Pick"], ["maybe", "Maybe"], ["veto", "Veto"]]) {
@@ -105,7 +128,27 @@ document.getElementById("export").onclick = () => {
   const blob = new Blob([JSON.stringify({ trip: DATA.name, travellers: DATA.travellers, votes: state.votes, comments: state.comments, exported: new Date().toISOString() }, null, 1)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (DATA.name || "trip").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "-choices.json"; a.click();
 };
-render();
+function drawRoute() {
+  const r = DATA.route || {}; const st = r.stops || []; if (st.length < 2) return;
+  const box = document.getElementById("route"); box.classList.remove("hidden");
+  const lats = st.map(s => s.lat), lons = st.map(s => s.lon);
+  const [minLa, maxLa, minLo, maxLo] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
+  const W = 420, H = 280, pad = 26, k = Math.cos((minLa + maxLa) / 2 * Math.PI / 180);
+  const sx = (W - 2 * pad) / Math.max((maxLo - minLo) * k, 1e-6), sy = (H - 2 * pad) / Math.max(maxLa - minLa, 1e-6), sc = Math.min(sx, sy);
+  const xy = s => [pad + (s.lon - minLo) * k * sc, H - pad - (s.lat - minLa) * sc];
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "route sketch: " + st.map(s => s.name).join(", "));
+  const pl = document.createElementNS(ns, "polyline"); pl.setAttribute("points", st.map(s => xy(s).join(",")).join(" "));
+  pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#6b6b70"); pl.setAttribute("stroke-width", "2"); pl.setAttribute("stroke-dasharray", "6 4"); svg.appendChild(pl);
+  const list = document.createElement("ol");
+  st.forEach((s, i) => { const [x, y] = xy(s);
+    const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 11); c.setAttribute("fill", s.kind === "stay" ? "#1f7a4d" : "#1c1c1e"); svg.appendChild(c);
+    const t = document.createElementNS(ns, "text"); t.setAttribute("x", x); t.setAttribute("y", y + 5); t.setAttribute("font-size", "13"); t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "#fff"); t.setAttribute("font-weight", "600"); t.textContent = i + 1; svg.appendChild(t);
+    const li = document.createElement("li"); li.textContent = s.name || "stop"; const d = document.createElement("span"); d.textContent = "  " + (s.date || "") + (s.kind === "stay" ? " · stay" : ""); li.appendChild(d); list.appendChild(li); });
+  const wrap = document.createElement("div"); wrap.className = "map"; wrap.appendChild(svg); wrap.appendChild(list); box.appendChild(wrap);
+  if (r.maps_link) { const a = document.createElement("a"); a.href = r.maps_link; a.textContent = "Open the route in Google Maps"; a.target = "_blank"; a.rel = "noopener"; box.appendChild(a); }
+}
+render(); drawRoute();
 </script>
 </body>
 </html>

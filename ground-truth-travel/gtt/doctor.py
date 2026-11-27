@@ -100,7 +100,13 @@ def doctor(quick: bool = False) -> dict:
     caps["review scraper (gosom)"] = "binary" if _which("google-maps-scraper") else ("via docker" if _which("docker") else False)
     if not caps["review scraper (gosom)"]:
         setup.append("full Google review sets for audits: docker run gosom/google-maps-scraper (references/tools-and-setup.md)")
-    caps["browser fallback"] = _browser()
+    try:
+        from .browser import chrome_binary, _agent_ws
+        caps["browser (gtt's own headless Chrome)"] = ("running" if _agent_ws() else "ready (starts on demand)") + f": {Path(chrome_binary()).name}"
+    except GttError:
+        caps["browser (gtt's own headless Chrome)"] = False
+        setup.append("sites with no API: install Google Chrome (or set GTT_CHROME to a Chromium browser)")
+    caps["host fetch relay"] = os.environ.get("GTT_FETCH_MCP") or os.environ.get("GTT_FETCH_CMD") or os.environ.get("GTT_FETCH_FILE") or "not set (optional)"
     try:
         usage = json.loads((CONFIG_DIR / "usage.json").read_text()).get("month", {})
     except (OSError, ValueError):

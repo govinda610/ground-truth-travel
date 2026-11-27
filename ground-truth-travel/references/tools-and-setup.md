@@ -29,9 +29,12 @@ Run `bin/gtt doctor` to see what works in the current environment.
 | `calendar --start --end` | Events in a window | gwscli, signed in |
 | `image FILE\|URL` | EXIF, AI labels, C2PA | Pillow (bin/gtt adds it); exiftool/c2patool optional |
 | `sources [--need] [--region]`, `recipe <id>` | Best sources for a need; how to read sites with no API | - |
+| `hotels PLACE --checkin D [--nights] [--site agoda\|booking\|goibibo]` | Live hotel names, ratings, review counts, prices | Chrome installed |
+| `season PLACE --date D` | Known closures: safaris, mountain passes, festival camps, weekly closures | - (catalog/seasons.json) |
+| `watch flight\|hotel ...`, `watch check\|list\|remove` | Record a price after booking; report drops worth rebooking | fli / Chrome |
 | `picker trip.json`, `choices file.json` | Build the self-contained picker page; read the exported votes | - |
 | `trip now\|day\|ledger trip.json` | During-trip: what's next, printable day sheet, booking ledger | - |
-| `browser status\|page\|fetch` | Last resort: read through the user's own Chrome | Chrome with remote debugging allowed |
+| `browser status\|start\|stop\|login\|page\|fetch` | gtt's own headless Chrome for JavaScript sites | Chrome installed |
 | `sources [--need] [--region]` | Which sources serve a need and how to reach them | - |
 
 ## Host fetch relay
@@ -39,6 +42,9 @@ Run `bin/gtt doctor` to see what works in the current environment.
 When gtt's own HTTP is blocked (Claude desktop's cloud sandbox, a restricted Codex sandbox), let the host's fetch
 tool fetch and hand the HTML to gtt, so the same visible-text, injection and marketing analysis runs:
 
+- `export GTT_FETCH_MCP=http://127.0.0.1:8765/mcp` (any streamable-HTTP MCP server with a fetch tool;
+  `GTT_FETCH_MCP_TOOL` names the tool, default `fetch_page`; `GTT_FETCH_MCP_HEADERS` for auth). gtt calls it only
+  after its own HTTP is blocked. These tools return extracted text, so hidden-text checks see less.
 - `export GTT_FETCH_CMD='curl -sL --max-time 30 -A Mozilla/5.0'` (any command; `$1` is the URL, or it is appended)
 - or `export GTT_FETCH_FILE=/tmp/gtt_host.html`: the agent fetches the page with its own tool into that file, then
   runs `gtt fetch <url>`.
@@ -47,8 +53,17 @@ tool fetch and hand the HTML to gtt, so the same visible-text, injection and mar
 ## Sites with no API (recipes)
 
 `gtt sources --need stays --region IN` lists them; `gtt recipe makemytrip-hotels` gives the URL pattern, the fields
-to read and what to confirm elsewhere. Try `gtt fetch` first; if the page is built in JavaScript or blocks fetching,
-`gtt browser page <url>` renders it in the user's Chrome (one DevTools prompt per session). Read only.
+to read and what to confirm elsewhere. `gtt fetch` escalates automatically; `gtt browser page <url> --query "₹ rating"`
+renders a JavaScript page in gtt's headless Chrome. Read only.
+
+Checked 2026-11-28, headless: Booking.com, Agoda, Goibibo, IRCTC (search), ConfirmTkt, Gir/Rann permit portals work.
+MakeMyTrip blocks automated browsers: use Goibibo (same group, same inventory). TechnoFino/Cloudflare sites need a
+host fetcher with a stealth browser (GTT_FETCH_MCP) or the user.
+
+## Scheduling the price watch
+
+`gtt watch check` is a plain command; schedule it however the machine does. macOS/Linux cron, daily at 09:00:
+`0 9 * * * $HOME/.local/bin/gtt watch check >> $HOME/.config/ground-truth-travel/watch.log 2>&1`
 
 ## Google Maps Platform (Routes, Places)
 
@@ -99,20 +114,23 @@ bin/gtt reviews audit reviews.json --summary booking=8.1/10:240 --priorities cle
 
 Google may expose only a sample of reviews to anonymous browsers.
 
-## Browser fallback (last resort)
+## The browser (gtt's own Chrome profile)
 
-For sites with no API or that block fetching (Indian OTAs, IRCTC, safari and permit portals, card portals), read
-through the user's own logged-in Chrome:
+gtt keeps its own Chrome profile at `~/.config/ground-truth-travel/chrome` and starts it headless on demand (port
+9333; `GTT_CHROME_PORT` to change, `GTT_CHROME` for another Chromium browser). Chrome's "Allow remote debugging?"
+prompt applies only to a person's everyday profile, so this one never prompts and never opens a window.
 
-- `gtt browser status` finds it; `gtt browser page <url>` renders and returns visible text; `gtt browser fetch <url>`
-  calls a JSON endpoint with the user's session. Chrome needs "Allow remote debugging" on
-  (chrome://inspect/#remote-debugging, Chrome 144+). Chrome shows an "Allow remote debugging?" prompt to the person
-  at the keyboard for each new connection; gtt holds one connection per session, so that is one prompt. Ask first.
-- Or add **Chrome DevTools MCP** to the host (`npx -y chrome-devtools-mcp@latest --autoConnect`), or use a host
-  browser tool (Claude in Chrome, browser-harness, Antigravity's browser).
+- `gtt browser page <url>` renders a page and returns visible text; `gtt browser fetch <url>` calls an endpoint from
+  inside the site's origin.
+- `gtt browser login <url>`: the only visible step. Opens gtt's profile in a window so the user signs in once (e.g.
+  IRCTC); cookies persist and later headless runs reuse them. The agent never types passwords.
+- `gtt browser stop` when done; `gtt browser status` shows what's running.
+- Opt in to the user's everyday Chrome with `GTT_BROWSER=user` (needs chrome://inspect/#remote-debugging; Chrome
+  then prompts per connection).
+- Alternatives the host may already have: Chrome DevTools MCP (`npx -y chrome-devtools-mcp@latest`), Claude in
+  Chrome, browser-harness, Antigravity's browser.
 
-Rules: background tabs only; read only; never log in, book, pay or submit forms; record which route answered. To
-avoid the prompt entirely, use a separate Chrome profile for the agent (its own logins, nothing to protect).
+Rules: read only; never book, pay or submit forms; never get around a bot check; record which route answered.
 
 Reddit: its JSON endpoints answer 403 even inside a logged-in browser, so `gtt reddit` uses the Arctic Shift archive
 over plain HTTP; fall back to a web search for very recent threads.

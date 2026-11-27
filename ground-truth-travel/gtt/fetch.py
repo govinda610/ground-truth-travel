@@ -141,26 +141,65 @@ def analyse_html(html: str, url: str = "") -> dict:
             "injection_flags": inj[:10], "manipulative": bool(inj)}
 
 
-def fetch(url: str, max_chars: int = 2000, query: str | None = None, refresh: bool = False) -> dict:
+BLOCK_WORDS = ("access denied", "just a moment", "captcha", "verify you are human", "attention required", "unusual traffic",
+               "enable javascript", "are you a robot", "request blocked")
+
+
+def _looks_blocked(status: int, html: str) -> bool:
+    if status >= 400:
+        return True
+    head = html[:6000].lower()
+    text_len = len(re.sub(r"<[^>]+>", " ", html).split())
+    return text_len < 60 or (any(w in head for w in BLOCK_WORDS) and text_len < 400)
+
+
+def _escalate(url: str, browser_ok: bool) -> tuple[str, str, str, list]:
+    """own HTTP -> host fetcher (GTT_FETCH_CMD/FILE/MCP) -> gtt's headless Chrome. Returns (html, final_url, route, tried)."""
+    import os
+    from . import hostfetch
+    tried = []
+    forced = os.environ.get("GTT_FETCH_CMD") or os.environ.get("GTT_FETCH_FILE")
+    if not forced:
+        try:
+            status, raw, final = http(url, headers={"Accept": "text/html,application/xhtml+xml",
+                                                    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36 "
+                                                                  "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"})
+            html = raw.decode(_charset(raw), "replace")
+            if not _looks_blocked(status, html):
+                return html, final, "http", tried
+            tried.append(f"http: {status}{' (bot check)' if status < 400 else ''}")
+        except GttError as e:
+            tried.append(f"http: {e.message}")
+    if hostfetch.available():
+        try:
+            got = hostfetch.get_html(url)
+            if got and not _looks_blocked(got[1], got[0]):
+                return got[0], url, "host fetcher", tried
+            tried.append("host fetcher: blocked or empty")
+        except GttError as e:
+            tried.append(f"host fetcher: {e.message}")
+    if browser_ok:
+        try:
+            from .browser import browser_page
+            page = browser_page(url, wait=8, max_chars=400_000, scroll=2, js="document.documentElement.outerHTML")
+            if not page.get("blocked"):
+                return page["js_result"] or "", page["final_url"], "gtt headless Chrome", tried
+            tried.append("gtt headless Chrome: blocked")
+        except GttError as e:
+            tried.append(f"gtt headless Chrome: {e.message}")
+    raise GttError(f"could not read {host(url)}: " + "; ".join(tried),
+                   "try the Wayback Machine copy, a web search for the same facts, or ask the user", "blocked")
+
+
+def fetch(url: str, max_chars: int = 2000, query: str | None = None, refresh: bool = False, browser_ok: bool = True) -> dict:
     if not url.startswith(("http://", "https://")):
         raise GttError("only http(s) URLs", code="bad_input")
     page = None if refresh else cache_get("pages", url, 7 * 86400)
     if page is None:
-        from . import hostfetch
-        got = hostfetch.get_html(url)  # the host app's fetcher when configured
-        if got is not None:
-            html, status = got
-            final = url
-        else:
-            status, raw, final = http(url, headers={"Accept": "text/html,application/xhtml+xml",
-                                                    "User-Agent": "Mozilla/5.0 (compatible; ground-truth-travel/0.1)"})
-            html = raw.decode(_charset(raw), "replace")
-        if status >= 400:
-            raise GttError(f"HTTP {status} for {host(url)}",
-                           "try the Wayback Machine, set GTT_FETCH_CMD to a working fetcher, or as a last resort the "
-                           "user's Chrome (gtt browser page)", f"http_{status}")
+        html, final, route, tried = _escalate(url, browser_ok)
         a = analyse_html(html, final)
-        page = {"url": url, "final_url": final, "status": status, "fetched": iso_now(),
+        a["route"], a["tried"] = route, tried
+        page = {"url": url, "final_url": final, "fetched": iso_now(),
                 "sha256": hashlib.sha256(a["text"].encode()).hexdigest(), **a}
         cache_put("pages", url, page)
     text = page["text"]
@@ -169,7 +208,8 @@ def fetch(url: str, max_chars: int = 2000, query: str | None = None, refresh: bo
         paras = [p for p in text.split("\n") if p.strip()]
         scored = sorted(paras, key=lambda p: -sum(p.lower().count(t) for t in terms))
         text = "\n".join(p for p in scored if any(t in p.lower() for t in terms))
-    out = {k: page[k] for k in ("url", "final_url", "fetched", "title", "signals", "style_guess", "manipulative", "injection_flags", "sha256")}
+    out = {k: page.get(k) for k in ("url", "final_url", "fetched", "route", "tried", "title", "signals", "style_guess",
+                                    "manipulative", "injection_flags", "sha256")}
     out["ok"] = True
     out["text"] = text[:max_chars]
     out["truncated"] = len(text) > max_chars
@@ -218,7 +258,8 @@ def register(sub) -> None:
     p.add_argument("--max-chars", type=int, default=2000)
     p.add_argument("--query", help="return only paragraphs mentioning these words")
     p.add_argument("--refresh", action="store_true")
-    p.set_defaults(fn=lambda a: fetch(a.url, a.max_chars, a.query, a.refresh))
+    p.add_argument("--no-browser", action="store_true", help="don't escalate to gtt's headless Chrome")
+    p.set_defaults(fn=lambda a: fetch(a.url, a.max_chars, a.query, a.refresh, not a.no_browser))
     c = sub.add_parser("cite", help="check a quote really appears on the cited page")
     c.add_argument("url")
     c.add_argument("quote")

@@ -39,6 +39,56 @@ def _options(trip: dict) -> list[dict]:
     return opts
 
 
+def _embed(photo: dict, base: Path) -> dict | None:
+    """Photo -> data URI (so the page works offline and links can't expire). Max 600 KB each."""
+    import base64
+    import mimetypes
+    from .util import http
+    src = photo.get("src") or photo.get("url") or photo.get("file")
+    if not src:
+        return None
+    try:
+        if src.startswith(("http://", "https://")):
+            status, raw, _ = http(src, headers={"User-Agent": "Mozilla/5.0"}, max_bytes=600_000)
+            if status >= 400 or len(raw) >= 600_000:
+                return None
+            mime = "image/jpeg" if raw[:3] == b"\xff\xd8\xff" else "image/png" if raw[:4] == b"\x89PNG" else "image/webp"
+        else:
+            f = (base / src).expanduser() if not src.startswith(("/", "~")) else Path(src).expanduser()
+            raw = f.read_bytes()
+            if len(raw) >= 600_000:
+                return None
+            mime = mimetypes.guess_type(str(f))[0] or "image/jpeg"
+    except (GttError, OSError):
+        return None
+    return {"data": f"data:{mime};base64,{base64.b64encode(raw).decode()}", "kind": photo.get("kind", "unknown"),
+            "source": photo.get("source") or (src if src.startswith("http") else ""), "date": photo.get("date"),
+            "seen_by_agent": bool(photo.get("seen_by_agent"))}
+
+
+def _route(trip: dict) -> dict:
+    """Stops with coordinates, in day order, for an offline SVG sketch and a Google Maps directions link."""
+    stops = []
+    for s_ in trip.get("stays", []):
+        if s_.get("lat") and s_.get("lon"):
+            stops.append({"date": s_.get("check_in"), "name": s_.get("name"), "lat": s_["lat"], "lon": s_["lon"], "kind": "stay"})
+    for day in trip.get("days", []):
+        for it in day.get("items", []):
+            if it.get("lat") and it.get("lon"):
+                stops.append({"date": day.get("date"), "name": it.get("name") or it.get("to") or it.get("place"),
+                              "lat": it["lat"], "lon": it["lon"], "kind": it.get("type")})
+    stops.sort(key=lambda x: (x["date"] or "", 0 if x["kind"] == "transfer" else 1))
+    dedup = []
+    for st in stops:
+        if not dedup or (round(dedup[-1]["lat"], 3), round(dedup[-1]["lon"], 3)) != (round(st["lat"], 3), round(st["lon"], 3)):
+            dedup.append(st)
+    link = None
+    if len(dedup) >= 2:
+        pts = "/".join(f"{x['lat']},{x['lon']}" for x in dedup[:10])
+        link = f"https://www.google.com/maps/dir/{pts}"
+    return {"stops": dedup, "maps_link": link}
+
+
 def build(trip_path: str, out: str | None = None, photos: dict | None = None) -> dict:
     trip = load_json_file(trip_path)
     if not trip.get("travellers"):
@@ -49,12 +99,23 @@ def build(trip_path: str, out: str | None = None, photos: dict | None = None) ->
         "options": _options(trip), "days": trip.get("days", []),
         "priorities": {t["name"]: t.get("weights", {}) for t in trip["travellers"]},
         "verdict": check.check(trip).get("verdict"), "landed_total": cost.trip_cost(trip).get("total"),
+        "route": _route(trip),
     }
+    base = Path(trip_path).expanduser().resolve().parent
+    skipped = 0
+    for o in data["options"]:
+        pics = [_embed(ph, base) for ph in (o["meta"].get("photos") or [])[:4]]
+        skipped += sum(1 for x in pics if x is None)
+        o["photos"] = [x for x in pics if x]
+        o["meta"] = {k: v for k, v in o["meta"].items() if k != "photos"}
     page = TEMPLATE.read_text().replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False)).replace(
         "__TITLE__", html.escape(data["name"]))
     out = out or str(Path(trip_path).with_suffix(".picker.html"))
     Path(out).write_text(page)
+    unseen = sum(1 for o in data["options"] for ph in o["photos"] if not ph["seen_by_agent"])
     return {"ok": True, "html": str(out), "options": len(data["options"]), "travellers": data["travellers"],
+            "photos": sum(len(o["photos"]) for o in data["options"]), "photos_skipped": skipped,
+            "photos_not_viewed_by_agent": unseen, "route_stops": len(data["route"]["stops"]),
             "how": "open the file in a browser; each traveller votes; 'Export choices' downloads a JSON file for the agent"}
 
 

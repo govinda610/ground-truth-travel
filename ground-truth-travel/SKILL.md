@@ -50,10 +50,12 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
    uniqueness, offbeat, ...), what's familiar at home, best and worst recent trip. Record answers as stated vs inferred.
 3. **Shortlist.** Candidates from mainstream and non-mainstream sources (`gtt sources --need first-hand --region XX`).
    For each: nearest comparable from their history, downside search, conditions on their dates (`gtt sky`,
-   `gtt weather`, `gtt dates` for holidays, long weekends and closures), access (permits, last-mile transport,
-   booking-open dates; `gtt sources --need official --region XX` and `gtt recipe <id>` for the portals).
+   `gtt weather`, `gtt dates` for holidays and long weekends, `gtt season <place> --date` for safari/pass/festival
+   closures), access (permits, last-mile transport, booking-open dates; `gtt sources --need official --region XX` and
+   `gtt recipe <id>` for the portals).
 4. **Check stays and experiences** with the checklists in `references/method.md`, weighted by the party's top
    priorities (cleanliness 5 => read bathroom/hygiene complaints first; offbeat 5 => go past the top lists).
+   Prices: `gtt hotels <place> --checkin D` (Agoda, Booking.com, Goibibo, live) and `gtt flights`.
    Reviews: compare platforms, read newest and low-star first, `gtt reviews audit` when you have a review set.
 5. **Assemble** two skeletons in `trip.json` (`references/trip-schema.md`), route each day (`gtt route --optimize`),
    then `gtt check` and `gtt cost`. Fix every error; explain remaining warnings.
@@ -62,7 +64,8 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
    For two or more travellers, also build the picker (`gtt picker trip.json`): each votes privately, vetoes win,
    `gtt choices <export>` tells you what to keep, drop or discuss.
 7. **Before travel**: `gtt trip ledger trip.json` (bookings, cancellation deadlines, what's still unbooked); give each
-   driver/hotel `gtt trip day trip.json --date D` as a day sheet.
+   driver/hotel `gtt trip day trip.json --date D` as a day sheet. For refundable bookings, `gtt watch flight|hotel`
+   records the price; `gtt watch check` reports drops worth rebooking.
 8. **During the trip**: `gtt trip now trip.json` says what's happening, what's next and the Plan B. Stick to the plan
    unless something broke; then drop the lowest-value item, never the meal or the rest.
 9. **After the trip**: one verdict per stop (worth it / not, why); save the lessons as memory lines.
@@ -71,10 +74,12 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
 
 - Fetch once, cache, and pass the tool's JSON forward; never paste whole pages into your reasoning.
 - Stop searching a question when you have two independent first-hand sources or one official one.
-- Retry a failed source once, then switch route (API -> free API -> search/fetch -> the user's logged-in browser via
-  `gtt browser`, which asks Chrome's permission once per session) and say which route answered.
-- If gtt's own HTTP is blocked (cloud sandbox), let the host's fetch tool do it: `GTT_FETCH_CMD`/`GTT_FETCH_FILE`
-  (references/tools-and-setup.md#host-fetch-relay).
+- `gtt fetch` escalates by itself (plain HTTP -> the host's fetch tool if configured -> gtt's own headless Chrome)
+  and reports the route in `route`/`tried`. If all fail, say so; never guess the page's content.
+- gtt's browser is its own Chrome profile: headless, no window, no permission prompts. Only when a site needs the
+  user's sign-in (IRCTC) ask them to run `gtt browser login <url>` once. Stop it at the end: `gtt browser stop`.
+- If gtt's own HTTP is blocked (cloud sandbox), point it at the host's fetch tool: `GTT_FETCH_MCP`, `GTT_FETCH_CMD`
+  or `GTT_FETCH_FILE` (references/tools-and-setup.md#host-fetch-relay).
 - Paid Google calls are capped in code; `gtt doctor` shows usage. Prefer `--level basic` over `ratings`/`reviews`.
 
 ## References (load only when needed)

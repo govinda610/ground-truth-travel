@@ -206,7 +206,7 @@ class NewModules(unittest.TestCase):
             src = Path(d) / "trip.json"
             src.write_text(json.dumps(load("good_trip.json")))
             n = tripmod.now(str(src), at="09:30")
-            self.assertEqual(n["date"], "2026-11-27")  # no plan for today
+            self.assertEqual(len(n["date"]), 10)  # today, whatever it is (fixture has no plan for today)
             self.assertIn("message", n)  # no plan for today
             day = tripmod.day_sheet(str(src), "2026-12-07")
             self.assertIn("08:00", day["sheet"])
@@ -224,3 +224,26 @@ class NewModules(unittest.TestCase):
         os.environ["GTT_FETCH_CMD"] = "echo '<html><title>T</title><body>hi</body></html>' #"
         self.assertEqual(hostfetch.get_html("https://x/")[1], 200)
         del os.environ["GTT_FETCH_CMD"]
+
+
+class Seasons(unittest.TestCase):
+    def test_closures(self):
+        from gtt.calendar import season_issues
+        self.assertEqual(season_issues("Gir safari", "2027-08-10")[0]["kind"], "closed")
+        self.assertEqual(season_issues("Gir safari", "2027-01-10"), [])
+        self.assertEqual(season_issues("Kunzum pass", "2027-01-10")[0]["kind"], "closed")  # window wraps new year
+        self.assertEqual(season_issues("Taj Mahal", "2027-01-22")[0]["kind"], "weekly")     # a Friday
+
+    def test_checker_flags_monsoon_safari(self):
+        trip = load("good_trip.json")
+        trip["days"][0]["date"] = "2027-08-10"
+        trip["days"][0]["items"][2]["name"] = "Gir safari"
+        self.assertIn("seasonal_closure", {i["code"] for i in check.check(trip)["issues"]})
+
+
+class HotelParsing(unittest.TestCase):
+    def test_goibibo_offer_is_not_a_price(self):
+        from gtt.hotels import _parse_goibibo
+        r = _parse_goibibo({"link": "x", "text": "3 | Hotel | 100 Ratings | 4.2 | /5 | Praveg Resort | Dholavira | ₹2158 off | Pay"})
+        self.assertIsNone(r["price"])
+        self.assertEqual(r["name"], "Praveg Resort")

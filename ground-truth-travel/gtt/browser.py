@@ -1,8 +1,10 @@
-"""Use the user's own running Chrome (their logins and cookies) as a last-resort fetcher, through the DevTools protocol.
+"""A browser for sites that build pages in JavaScript or block plain fetching (Indian OTAs, IRCTC, permit portals).
 
-Needs Chrome with remote debugging allowed: open chrome://inspect/#remote-debugging and turn it on (Chrome 144+), or
-start Chrome with --remote-debugging-port=9222. gtt opens a background tab, reads, and closes it. It never clicks,
-types, logs in, books or pays. Standard library only (a minimal WebSocket client).
+Default: gtt's OWN Chrome profile (~/.config/ground-truth-travel/chrome), started headless on demand. Chrome only shows
+its "Allow remote debugging?" prompt for the user's normal profile, so this never prompts and never shows a window.
+`gtt browser login <url>` opens the same profile in a visible window once, for sites that need a sign-in (IRCTC);
+the cookies stay for later headless runs. Opt in to the user's everyday Chrome with GTT_BROWSER=user (Chrome will
+prompt). Read only: never clicks buy/pay, never submits forms. Standard library only (a minimal WebSocket client).
 """
 from __future__ import annotations
 
@@ -11,42 +13,121 @@ import base64
 import itertools
 import json
 import os
+import shutil
+import signal
 import socket
 import struct
+import subprocess
 import time
 import urllib.parse
 from pathlib import Path
 
 from .fetch import analyse_html
-from .util import GttError, http
+from .util import CONFIG_DIR, GttError, http
 
 PROFILES = ["~/Library/Application Support/Google/Chrome", "~/.config/google-chrome", "~/.config/chromium",
             "~/Library/Application Support/Chromium", "~/AppData/Local/Google/Chrome/User Data",
             "~/Library/Application Support/BraveSoftware/Brave-Browser", "~/Library/Application Support/Microsoft Edge"]
-
-
+AGENT_DIR = CONFIG_DIR / "chrome"
+AGENT_PORT = int(os.environ.get("GTT_CHROME_PORT", "9333"))
+STATE = CONFIG_DIR / "chrome.json"
+UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/{v}.0.0.0 Safari/537.36")
+CHROME_PATHS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                "/Applications/Chromium.app/Contents/MacOS/Chromium",
+                "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+                "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
 _SHARED = {}
+
+
+def chrome_binary() -> str:
+    env = os.environ.get("GTT_CHROME")
+    if env and Path(env).exists():
+        return env
+    for p in CHROME_PATHS:
+        if Path(p).exists():
+            return p
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge"):
+        if shutil.which(name):
+            return shutil.which(name)
+    raise GttError("no Chrome/Chromium found", "install Google Chrome, or set GTT_CHROME to a Chromium-based browser", "no_browser")
+
+
+def _agent_ws() -> str | None:
+    try:
+        status, raw, _ = http(f"http://127.0.0.1:{AGENT_PORT}/json/version", timeout=2)
+        if status == 200:
+            return json.loads(raw)["webSocketDebuggerUrl"]
+    except (GttError, ValueError, KeyError):
+        pass
+    return None
+
+
+def _state() -> dict:
+    try:
+        return json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def stop() -> dict:
+    st = _state()
+    pid = st.get("pid")
+    if pid:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        for _ in range(20):
+            if not _agent_ws():
+                break
+            time.sleep(0.25)
+    STATE.unlink(missing_ok=True)
+    return {"ok": True, "stopped": bool(pid)}
+
+
+def start(headed: bool = False, url: str = "about:blank") -> dict:
+    """Start gtt's own Chrome profile (headless unless headed=True). Restarts if the mode differs."""
+    st = _state()
+    if _agent_ws() and st.get("headed") == headed and url == "about:blank":
+        return {"ok": True, "already_running": True, "headed": headed, "port": AGENT_PORT}
+    if _agent_ws():
+        stop()
+    AGENT_DIR.mkdir(parents=True, exist_ok=True)
+    args = [chrome_binary(), f"--user-data-dir={AGENT_DIR}", f"--remote-debugging-port={AGENT_PORT}",
+            "--no-first-run", "--no-default-browser-check", "--disable-features=Translate", "--lang=en-IN"]
+    args += ["--window-size=1280,900"] + ([] if headed else ["--headless=new"])
+    proc = subprocess.Popen(args + [url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(60):
+        if _agent_ws():
+            break
+        time.sleep(0.25)
+    else:
+        raise GttError("gtt's Chrome did not start", f"try: {args[0]!r} --user-data-dir={AGENT_DIR} manually", "no_browser")
+    STATE.write_text(json.dumps({"pid": proc.pid, "headed": headed, "port": AGENT_PORT}))
+    return {"ok": True, "started": True, "headed": headed, "port": AGENT_PORT, "profile": str(AGENT_DIR)}
 
 
 def ws_url() -> str:
     if os.environ.get("GTT_CDP_WS"):
         return os.environ["GTT_CDP_WS"]
+    if os.environ.get("GTT_BROWSER", "agent") != "user":
+        if not _agent_ws():
+            start(headed=False)
+        return _agent_ws()
+    return _user_ws()
+
+
+def _user_ws() -> str:
     for base in PROFILES:
         f = Path(base).expanduser() / "DevToolsActivePort"
         if f.exists():
             lines = f.read_text().splitlines()
             if len(lines) >= 2:
                 return f"ws://127.0.0.1:{lines[0].strip()}{lines[1].strip()}"
-    for port in (9222, 9223):
-        try:
-            status, raw, _ = http(f"http://127.0.0.1:{port}/json/version", timeout=2)
-            if status == 200:
-                return json.loads(raw)["webSocketDebuggerUrl"]
-        except (GttError, ValueError, KeyError):
-            pass
     raise GttError("no Chrome with remote debugging found",
-                   "ask the user to open chrome://inspect/#remote-debugging and enable it (Chrome 144+), or start Chrome "
-                   "with --remote-debugging-port=9222; then retry", "no_browser")
+                   "for the user's own Chrome: chrome://inspect/#remote-debugging -> allow (it will prompt); "
+                   "or unset GTT_BROWSER to use gtt's own profile (no prompt)", "no_browser")
 
 
 class WS:
@@ -148,6 +229,11 @@ class CDP:
     def __enter__(self):
         self.target = self.call("Target.createTarget", {"url": "about:blank", "background": True}, session=False)["targetId"]
         self.session = self.call("Target.attachToTarget", {"targetId": self.target, "flatten": True}, session=False)["sessionId"]
+        try:  # headless Chrome announces itself as "HeadlessChrome"; present as the same Chrome version, nothing more
+            ver = self.call("Browser.getVersion", session=False).get("product", "Chrome/150").split("/")[1].split(".")[0]
+            self.call("Network.setUserAgentOverride", {"userAgent": UA.format(v=ver), "acceptLanguage": "en-IN,en"})
+        except GttError:
+            pass
         return self
 
     def __exit__(self, *exc):
@@ -212,17 +298,29 @@ def browser_fetch(url: str, origin: str | None = None, method: str = "GET", body
             "via": "user's Chrome"}
 
 
-def browser_page(url: str, wait: float = 6.0, max_chars: int = 4000, scroll: int = 0) -> dict:
-    """Render a page in the user's Chrome and return the visible text (for sites that build pages in JavaScript)."""
+def browser_page(url: str, wait: float = 6.0, max_chars: int = 4000, scroll: int = 0, query: str | None = None,
+                 js: str | None = None) -> dict:
+    """Render a page in a real browser and return the visible text (for sites that build pages in JavaScript)."""
     with _Session() as tab:
         tab.goto(url, wait=wait)
         for _ in range(max(0, scroll)):
-            tab.eval("window.scrollBy(0, document.body.scrollHeight)")
-            time.sleep(1.5)
+            tab.eval("window.scrollBy(0, 1400)")
+            time.sleep(2.5)
         html = tab.eval("document.documentElement.outerHTML")
         final = tab.eval("location.href")
+        js_result = tab.eval(js) if js else None
     a = analyse_html(html or "", final)
-    return {"ok": True, "url": url, "final_url": final, "title": a["title"], "text": a["text"][:max_chars],
+    text = a["text"]
+    if query:
+        terms = [t.lower() for t in query.split() if t]
+        lines = text.split("\n")
+        keep = sorted({j for i, l in enumerate(lines) if any(t in l.lower() for t in terms) for j in range(max(0, i - 4), i + 2)})
+        text = "\n".join(lines[j] for j in keep)
+    from .fetch import BLOCK_WORDS
+    head = (a["title"] + " " + a["text"][:2000]).lower()
+    blocked = len(a["text"]) < 40 or (any(w in head for w in BLOCK_WORDS) and len(a["text"]) < 3000)
+    return {"ok": True, "url": url, "final_url": final, "title": a["title"], "text": text[:max_chars], "blocked": blocked,
+            "js_result": js_result,
             "truncated": len(a["text"]) > max_chars, "manipulative": a["manipulative"], "injection_flags": a["injection_flags"],
             "via": "user's Chrome", "html_chars": len(html or "")}
 
@@ -237,9 +335,20 @@ def register(sub) -> None:
     f.set_defaults(fn=lambda a: browser_fetch(a.url, a.origin, max_chars=a.max_chars))
     g = ps.add_parser("page", help="render a page and return its visible text")
     g.add_argument("url")
-    g.add_argument("--wait", type=float, default=6)
-    g.add_argument("--scroll", type=int, default=0)
+    g.add_argument("--wait", type=float, default=8)
+    g.add_argument("--scroll", type=int, default=3)
+    g.add_argument("--query", help="keep only lines mentioning these words (e.g. 'Rs ₹ rating')")
     g.add_argument("--max-chars", type=int, default=4000)
-    g.set_defaults(fn=lambda a: browser_page(a.url, a.wait, a.max_chars, a.scroll))
-    s = ps.add_parser("status", help="is a debuggable Chrome reachable?")
-    s.set_defaults(fn=lambda a: {"ok": True, "ws": ws_url().split("/devtools")[0], "how": "user's Chrome via DevTools"})
+    g.set_defaults(fn=lambda a: browser_page(a.url, a.wait, a.max_chars, a.scroll, a.query))
+    s = ps.add_parser("status", help="which browser gtt uses and whether it is running")
+    s.set_defaults(fn=lambda a: {"ok": True, "mode": os.environ.get("GTT_BROWSER", "agent"), "agent_profile": str(AGENT_DIR),
+                                 "agent_running": bool(_agent_ws()), "headed": _state().get("headed")})
+    st = ps.add_parser("start", help="start gtt's own Chrome profile (headless; --headed to show it)")
+    st.add_argument("--headed", action="store_true")
+    st.set_defaults(fn=lambda a: start(a.headed))
+    sp = ps.add_parser("stop", help="stop gtt's own Chrome")
+    sp.set_defaults(fn=lambda a: stop())
+    lg = ps.add_parser("login", help="open a site in gtt's profile, visibly, so the USER can sign in once (cookies persist)")
+    lg.add_argument("url")
+    lg.set_defaults(fn=lambda a: {**start(headed=True, url=a.url),
+                                  "next": "the user signs in in that window, closes it (or runs gtt browser stop); later runs reuse the login headless"})

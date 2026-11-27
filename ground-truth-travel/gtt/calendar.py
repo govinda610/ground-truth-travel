@@ -7,7 +7,9 @@ a source.
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
+from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import quote
 
@@ -162,6 +164,10 @@ def register(sub) -> None:
     c.add_argument("--end", required=True)
     c.add_argument("--closed", help="weekday(s) key places close, e.g. Monday (from the place's hours)")
     c.set_defaults(fn=lambda a: calendar(a.country, a.start, a.end, a.closed))
+    se = sub.add_parser("season", help="known closures/seasons for a place on a date (safaris, passes, festivals, weekly closures)")
+    se.add_argument("place")
+    se.add_argument("--date", required=True)
+    se.set_defaults(fn=lambda a: seasons_cmd(a.place, a.date))
     m = sub.add_parser("moon", help="nights best for stars vs moonlight in a date window")
     m.add_argument("--lat", type=float, required=True)
     m.add_argument("--lon", type=float, required=True)
@@ -169,3 +175,41 @@ def register(sub) -> None:
     m.add_argument("--end", required=True)
     m.add_argument("--tz", required=True)
     m.set_defaults(fn=lambda a: moon(a.lat, a.lon, a.start, a.end, a.tz))
+
+
+SEASONS = Path(__file__).resolve().parent.parent / "catalog" / "seasons.json"
+
+
+def season_issues(name: str, date: str) -> list[dict]:
+    """Closures and seasons that affect a named place on a date (from catalog/seasons.json)."""
+    try:
+        data = json.loads(SEASONS.read_text())
+    except (OSError, ValueError):
+        return []
+    d = parse_date(date)
+    text, out = name.lower(), []
+    md = d.strftime("%m-%d")
+    for s in data["seasons"]:
+        if not any(m in text for m in s["match"]):
+            continue
+        for c in s.get("closed", []):
+            lo, hi = c["from"], c["to"]
+            inside = lo <= md <= hi if lo <= hi else (md >= lo or md <= hi)  # windows that wrap the new year
+            if inside:
+                out.append({"id": s["id"], "kind": "closed", "what": c["what"], "window": f"{lo} to {hi}", "note": s.get("note"),
+                            "sources": s["sources"]})
+        for o in s.get("open", []):
+            if not (o["from"] <= d.isoformat() <= o["to"]):
+                out.append({"id": s["id"], "kind": "outside_season", "what": o["what"], "window": f"{o['from']} to {o['to']}",
+                            "note": s.get("note"), "sources": s["sources"]})
+        day = d.strftime("%A").lower()
+        if day in (s.get("weekly") or {}):
+            out.append({"id": s["id"], "kind": "weekly", "what": s["weekly"][day], "window": day.title(), "note": s.get("note"),
+                        "sources": s["sources"]})
+    return out
+
+
+def seasons_cmd(place: str, date: str) -> dict:
+    hits = season_issues(place, date)
+    return {"ok": True, "place": place, "date": date, "issues": hits,
+            "note": "No entry doesn't mean open: search '<place> closed <month>' and check the official site."}
