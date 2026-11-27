@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 from .util import CONFIG_DIR, GttError, http
@@ -107,12 +108,33 @@ def doctor(quick: bool = False) -> dict:
         caps["browser (gtt's own headless Chrome)"] = False
         setup.append("sites with no API: install Google Chrome (or set GTT_CHROME to a Chromium browser)")
     caps["host fetch relay"] = os.environ.get("GTT_FETCH_MCP") or os.environ.get("GTT_FETCH_CMD") or os.environ.get("GTT_FETCH_FILE") or "not set (optional)"
+    search = _websearch()
+    caps["web search (web-search MCP)"] = search
+    if search is False:
+        setup.append("web search for agents that have none: ./install.sh --with-websearch (installs govinda610/web-search-mcp)")
     try:
         usage = json.loads((CONFIG_DIR / "usage.json").read_text()).get("month", {})
     except (OSError, ValueError):
         usage = {}
     return {"ok": True, "host": _host(), "capabilities": caps, "setup_next": setup, "paid_api_usage_by_month": usage,
             "rule": "Tell the user what is missing and which recommendations that weakens. Never claim a source you could not open."}
+
+
+def _websearch() -> str | bool:
+    """Is a web-search MCP answering? Either the one gtt borrows, or the host's own (any URL in GTT_SEARCH_MCP)."""
+    urls = [u for u in (os.environ.get("GTT_FETCH_MCP"), os.environ.get("GTT_SEARCH_MCP")) if u]
+    for u in urls:
+        try:
+            import json as _json
+            req = urllib.request.Request(u, data=_json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                                                   "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                                                              "clientInfo": {"name": "gtt", "version": "0"}}}).encode(),
+                                      headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
+            with urllib.request.urlopen(req, timeout=4) as r:
+                return f"reachable ({u})"
+        except Exception:
+            return f"configured but not answering ({u}); start it with: web-search-mcp"
+    return False
 
 
 def _browser() -> str | bool:

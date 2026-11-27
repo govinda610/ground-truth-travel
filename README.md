@@ -39,12 +39,19 @@ This skill gives the agent rules and tools to stop doing that:
 ```bash
 git clone https://github.com/govinda610/ground-truth-travel
 cd ground-truth-travel
-./install.sh                     # links the skill into Claude Code, ~/.agents (Codex, Pi), Antigravity; gtt onto PATH
-gtt doctor                       # what works here and what to set up next
+./install.sh --with-websearch   # skill into Claude Code, Codex, Pi, Antigravity + web search/fetch tools for all of them
+gtt doctor                       # what works here and what to set up next (should be all green)
 ```
 
-Needs Python 3.9+. [uv](https://docs.astral.sh/uv/) is recommended: `bin/gtt` uses it to add the two small packages
-(astral, Pillow) and to run `fli`/`yt-dlp` on demand. Without uv it runs on plain `python3`.
+One command, no API keys. It links the skill into every app it finds, installs the web research tools
+([web-search-mcp](https://github.com/govinda610/web-search-mcp): search, page fetch, YouTube transcripts, Reddit) and
+registers them in each app, and puts `gtt` on your PATH. If your agent already has web search, plain `./install.sh`
+is enough.
+
+Needs: git and [uv](https://docs.astral.sh/uv/). Recommended: Docker (for the self-hosted search backend; without it
+search still works through DuckDuckGo, which rate-limits) and Google Chrome (for live hotel prices on sites with no
+API; headless, its own profile, no prompts). Python 3.9+; `bin/gtt` uses uv to add two small packages (astral,
+Pillow) and to run `fli`/`yt-dlp` on demand.
 
 Then ask your agent something like: *"We're two vegetarians from Pune, 5 days in late March, want somewhere genuinely
 different from the Western Ghats, clean bathrooms matter most. Plan it."*
@@ -82,6 +89,20 @@ Full list: `gtt help` or [references/tools-and-setup.md](ground-truth-travel/ref
 | Your bookings | `mail`, `calendar` (read-only) | needs Google's `gwscli` sign-in |
 | Sites with no API | `fetch` (escalates by itself), `browser`, `recipe` | yes / Chrome installed |
 
+## Setup the agent can do for you
+
+`gtt doctor` names anything missing and the one command that fixes it. Only three things need a person, and the skill
+hands you the exact step when it reaches them:
+
+| Step | Why a person | What you do |
+| --- | --- | --- |
+| Google Workspace sign-in | Google blocks it from scripts | Run two `gwscli auth login` commands in a terminal, approve in the browser |
+| Signing in to a booking site (e.g. IRCTC) for availability | Passwords stay with you | `gtt browser login <url>`, sign in once in that window |
+| Approving reading of a booking email | Google's per-sender check | Say yes when the agent asks |
+
+Everything else (keys from the keychain, Chrome, search backend, MCP registration) is done by the installer or
+`gtt config`.
+
 ## Optional setup
 
 - **Google Routes + Places** (better drive times, stop optimisation, open/closed status): an API key restricted to
@@ -106,6 +127,9 @@ Full list: `gtt help` or [references/tools-and-setup.md](ground-truth-travel/ref
 | Claude desktop / claude.ai | `./install.sh --zip`, upload `dist/ground-truth-travel.zip` | cloud sandbox can't reach travel sites: add `gtt mcp` as a local MCP server |
 
 Details: [references/harnesses.md](ground-truth-travel/references/harnesses.md).
+
+`./install.sh --with-gtt-mcp` also registers `gtt` itself as an MCP server (one tool) for desktop apps without a shell;
+`./install.sh --uninstall` removes every link and registration it made.
 
 ## Privacy
 

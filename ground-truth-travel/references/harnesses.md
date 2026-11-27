@@ -3,6 +3,19 @@
 The skill is one folder (`SKILL.md` + `bin/` + `gtt/` + `references/` + `catalog/`). `install.sh` in the repo
 symlinks it into every location below; or copy the folder yourself.
 
+```bash
+./install.sh                    # skill links + gtt on PATH
+./install.sh --with-websearch   # + web-search-mcp installed and registered in every app below (no keys)
+./install.sh --with-gtt-mcp     # + gtt as an MCP server in every app below (for apps without a shell)
+./install.sh --zip              # + dist/ground-truth-travel.zip for Claude desktop
+./install.sh --uninstall
+```
+
+`--with-websearch` clones and starts [web-search-mcp](https://github.com/govinda610/web-search-mcp) on
+`http://127.0.0.1:8765/mcp` with only the travel-relevant tools exposed (`MCP_TOOLS=search,read,social,images,live`),
+registers that URL in each app's MCP config, and points gtt's fetch relay at it. After a reboot start it with
+`web-search-mcp` (in `~/.local/bin`); `./setup-websearch.sh --check` reports status.
+
 | App | Skill folder | Scripts reach the web? | Tools |
 | --- | --- | --- | --- |
 | Claude Code | `~/.claude/skills/ground-truth-travel` | yes | shell: `bin/gtt ...` |
