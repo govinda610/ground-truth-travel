@@ -1,0 +1,1711 @@
+{
+ "schema": "gtt.sources/1",
+ "checked": "2026-11-27",
+ "access_legend": {
+  "Connected": "a booking connector the host app may already have",
+  "Connector": "in an app's connector directory",
+  "API": "official or paid data API",
+  "MCP": "open-source or hosted MCP server",
+  "Browser": "agent drives the user's logged-in browser (last resort)",
+  "Scrape": "fetch + parse pages (gtt fetch)",
+  "App": "phone app only; ask the user"
+ },
+ "sources": [
+  {
+   "name": "Google Flights",
+   "need": "flights",
+   "best_for": "Widest fare search, date grid, price graph, tracking",
+   "access": "MCP, API (SerpApi), Browser",
+   "region": "*",
+   "gtt": "gtt flights"
+  },
+  {
+   "name": "Skyscanner",
+   "need": "flights",
+   "best_for": "Whole-month cheapest view, \"Everywhere\" search, small booking sites",
+   "access": "MCP (unofficial), Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Kayak, Momondo",
+   "need": "flights",
+   "best_for": "Price forecasts, mixed-airline \"hacker fares\"",
+   "access": "Browser, Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Kiwi.com",
+   "need": "flights",
+   "best_for": "Self-transfer combinations across airlines",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Wego",
+   "need": "flights",
+   "best_for": "Middle East and Asia fares",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Trip.com",
+   "need": "flights",
+   "best_for": "Asian airlines and fares",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Expedia",
+   "need": "flights",
+   "best_for": "Fares and flight + hotel bundles",
+   "access": "Connected",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "eDreams",
+   "need": "flights",
+   "best_for": "European fares",
+   "access": "Connected",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "lastminute.com",
+   "need": "flights",
+   "best_for": "Flight + hotel packages",
+   "access": "Connector",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "LetsFG, SlickTrip, AUTONOMAD",
+   "need": "flights",
+   "best_for": "Search, price-drop alerts, booking",
+   "access": "Connector",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "MakeMyTrip, Goibibo, Cleartrip, EaseMyTrip, Yatra, ixigo, Paytm Travel",
+   "need": "flights",
+   "best_for": "Indian fares, bank and UPI codes",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Air India, Air India Express, IndiGo, Akasa Air, SpiceJet",
+   "need": "flights",
+   "best_for": "App-only fares, promo codes, seat and change rules",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Other airlines (Emirates, Qatar, Singapore, Turkish, etc.)",
+   "need": "flights",
+   "best_for": "Direct fares, sales, stopover deals",
+   "access": "Browser; Turkish Airlines is a Connector",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Hopper",
+   "need": "flights",
+   "best_for": "Price prediction, \"wait or buy\"",
+   "access": "Browser (app)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Going, Secret Flying, Fly4free",
+   "need": "flights",
+   "best_for": "Error fares and flash deals",
+   "access": "Scrape (feeds)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "seats.aero, point.me, ExpertFlyer",
+   "need": "flights",
+   "best_for": "Award seats with points, seat alerts",
+   "access": "API, Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Flightradar24, FlightAware",
+   "need": "flights",
+   "best_for": "Delay history and on-time record of a flight",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "aeroLOPA, SeatGuru",
+   "need": "flights",
+   "best_for": "Seat maps, which seats to avoid",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Ignav, Duffel, Travelpayouts (Aviasales)",
+   "need": "flights",
+   "best_for": "Fare data for scripts",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Hotels",
+   "need": "stays",
+   "best_for": "Prices from many booking sites and hotels' own sites side by side, plus Google reviews",
+   "access": "API (SerpApi), Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Trivago, Kayak, HotelsCombined",
+   "need": "stays",
+   "best_for": "Price comparison across booking sites",
+   "access": "Browser, Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Tripadvisor",
+   "need": "stays",
+   "best_for": "Reviews, rankings, price comparison",
+   "access": "Connected",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Booking.com",
+   "need": "stays",
+   "best_for": "Verified-stay reviews, free-cancellation rates",
+   "access": "Connected",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Expedia, Hotels.com",
+   "need": "stays",
+   "best_for": "Verified-stay reviews, bundles, member prices",
+   "access": "Connected",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Agoda",
+   "need": "stays",
+   "best_for": "Asia prices, often cheapest in India and Southeast Asia",
+   "access": "Browser, API (affiliate)",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Trip.com, Priceline",
+   "need": "stays",
+   "best_for": "Asia and US deals",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "MakeMyTrip, Goibibo, Cleartrip, EaseMyTrip, Yatra",
+   "need": "stays",
+   "best_for": "Indian prices, bank offers, Indian guest reviews",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "HDFC SmartBuy, Axis Travel Edge, ICICI iShop",
+   "need": "stays",
+   "best_for": "Card reward multipliers on the same hotels",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "OYO, Treebo, FabHotels",
+   "need": "stays",
+   "best_for": "Budget stays in Indian towns",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Zostel, goSTOPS, Hostelworld",
+   "need": "stays",
+   "best_for": "Hostels and backpacker stays",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Hotel chains: IHCL (Taj), ITC, Oberoi, Marriott, IHG, Hyatt, Accor, Radisson, Lemon Tree",
+   "need": "stays",
+   "best_for": "Member rates, points, upgrades",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Airbnb",
+   "need": "stays",
+   "best_for": "Homes, farm stays, unusual stays",
+   "access": "MCP",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Vrbo",
+   "need": "stays",
+   "best_for": "Holiday homes, mainly abroad",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "StayVista, SaffronStays, Elivaas, Isprava, Lohono",
+   "need": "stays",
+   "best_for": "Indian villas for families and groups",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Mr & Mrs Smith, Tablet, Small Luxury Hotels, Relais & Châteaux",
+   "need": "stays",
+   "best_for": "Curated boutique and luxury stays",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "State tourism hotels (RTDC, Gujarat Tourism, KSTDC, HPTDC, KMVN, GMVN, others)",
+   "need": "stays",
+   "best_for": "Well-located government stays, often in scenic spots",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "State forest department rest houses",
+   "need": "stays",
+   "best_for": "Stays inside or beside reserves",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "IRCTC Tourism",
+   "need": "stays",
+   "best_for": "Packages and rail-linked stays",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Festival camps (Rann Utsav Tent City and similar)",
+   "need": "stays",
+   "best_for": "Event-only stays",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Hotels' own websites and WhatsApp",
+   "need": "stays",
+   "best_for": "Direct rates, room photos, special requests",
+   "access": "Browser, direct contact",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "IRCTC",
+   "need": "trains",
+   "best_for": "Booking Indian trains, including Tatkal",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "ConfirmTkt, Trainman",
+   "need": "trains",
+   "best_for": "Waitlist confirmation chances, alternative routes",
+   "access": "Browser, Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "ixigo Trains, RailYatri, Paytm, MakeMyTrip trains",
+   "need": "trains",
+   "best_for": "Booking, availability, food delivery on trains",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Where is my Train",
+   "need": "trains",
+   "best_for": "Live train location, works offline",
+   "access": "App",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "NTES",
+   "need": "trains",
+   "best_for": "Official running status and delays",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "erail.in",
+   "need": "trains",
+   "best_for": "All trains between stations, schedules, quotas",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "IndiaRailInfo",
+   "need": "trains",
+   "best_for": "Community: coach positions, delays, passenger reports",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "The Man in Seat 61 (seat61.com)",
+   "need": "trains",
+   "best_for": "Best guide to train travel anywhere in the world",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Trainline, Omio, Rail Europe",
+   "need": "trains",
+   "best_for": "European and UK trains",
+   "access": "Browser",
+   "region": "EU",
+   "gtt": null
+  },
+  {
+   "name": "Eurail, Interrail",
+   "need": "trains",
+   "best_for": "Multi-country passes",
+   "access": "Browser",
+   "region": "EU",
+   "gtt": null
+  },
+  {
+   "name": "National operators: DB, SNCF Connect, Trenitalia, Italo, Renfe, SBB",
+   "need": "trains",
+   "best_for": "Direct fares and sales",
+   "access": "Browser",
+   "region": "EU",
+   "gtt": null
+  },
+  {
+   "name": "JR companies, SmartEX (Japan)",
+   "need": "trains",
+   "best_for": "Japanese trains and passes",
+   "access": "Browser",
+   "region": "JP",
+   "gtt": null
+  },
+  {
+   "name": "12Go",
+   "need": "trains",
+   "best_for": "Trains, buses and ferries across Southeast Asia",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Sri Lanka Railways e-booking",
+   "need": "trains",
+   "best_for": "Sri Lankan trains",
+   "access": "Browser",
+   "region": "LK",
+   "gtt": null
+  },
+  {
+   "name": "China 12306, Trip.com trains",
+   "need": "trains",
+   "best_for": "Chinese high-speed rail",
+   "access": "Browser",
+   "region": "CN",
+   "gtt": null
+  },
+  {
+   "name": "redBus, AbhiBus",
+   "need": "ground",
+   "best_for": "Most Indian private and state buses, seat maps, operator ratings",
+   "access": "Browser, Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "zingbus, IntrCity SmartBus, NueGo, FlixBus",
+   "need": "ground",
+   "best_for": "Branded intercity buses with predictable quality",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "State transport (RSRTC, GSRTC, KSRTC, MSRTC, UPSRTC, HRTC and others)",
+   "need": "ground",
+   "best_for": "Government buses, often the only option to small towns",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "FlixBus, BlaBlaCar, Busbud",
+   "need": "ground",
+   "best_for": "Buses and ride-shares abroad",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Rome2Rio",
+   "need": "ground",
+   "best_for": "Every way from A to B, with rough times and costs",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Uber, Ola, Rapido, inDrive",
+   "need": "ground",
+   "best_for": "City rides; check if they work in the destination",
+   "access": "App",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Savaari, Gozo Cabs",
+   "need": "ground",
+   "best_for": "Outstation cabs and multi-day hire",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Justdial, Sulekha, hotel desks",
+   "need": "ground",
+   "best_for": "Local taxi operators and drivers",
+   "access": "Browser, direct contact",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Welcome Pickups, Klook transfers",
+   "need": "ground",
+   "best_for": "Pre-booked airport pickups abroad",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Zoomcar",
+   "need": "ground",
+   "best_for": "Self-drive cars in India",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Royal Brothers and local bike rentals",
+   "need": "ground",
+   "best_for": "Motorcycle and scooter hire, including Royal Enfields",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Rentalcars, Discover Cars, Kayak cars",
+   "need": "ground",
+   "best_for": "Self-drive abroad",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Direct Ferries",
+   "need": "ground",
+   "best_for": "Ferries worldwide",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Makruzz and Andaman government ferries",
+   "need": "ground",
+   "best_for": "Andaman island hopping",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Google Maps reviews and guest photos",
+   "need": "first-hand",
+   "best_for": "The largest pool of reviews for places, restaurants and hotels; newest-first sorting",
+   "access": "API (Places, SerpApi, Outscraper), Scrape",
+   "region": "*",
+   "gtt": "gtt places / gtt verify / gtt route"
+  },
+  {
+   "name": "Booking.com, Expedia guest reviews",
+   "need": "first-hand",
+   "best_for": "Reviews only from people who stayed",
+   "access": "Connected",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Tripadvisor reviews and forums",
+   "need": "first-hand",
+   "best_for": "Reviews plus destination forums with locals answering",
+   "access": "Connected (reviews), Scrape (forums)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Agoda, MakeMyTrip, Goibibo, Trip.com, Airbnb reviews",
+   "need": "first-hand",
+   "best_for": "Platform-specific guests, Indian travellers on MakeMyTrip and Goibibo",
+   "access": "Browser, Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Reddit: r/IndiaTravel, r/india, r/travel, r/solotravel, r/TravelHacks, state and city subreddits",
+   "need": "first-hand",
+   "best_for": "Honest \"worth it?\" threads, trip reports, scams to avoid",
+   "access": "API, MCP",
+   "region": "IN",
+   "gtt": "gtt reddit"
+  },
+  {
+   "name": "Quora",
+   "need": "first-hand",
+   "best_for": "Older first-hand answers on Indian destinations",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Team-BHP",
+   "need": "first-hand",
+   "best_for": "Detailed Indian road-trip travelogues with photos and costs",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "IndiaRailInfo, FlyerTalk",
+   "need": "first-hand",
+   "best_for": "Rail and flying communities",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Travelfish, Rick Steves forums",
+   "need": "first-hand",
+   "best_for": "Southeast Asia and Europe communities",
+   "access": "Scrape",
+   "region": "EU",
+   "gtt": null
+  },
+  {
+   "name": "Facebook travel groups, WhatsApp and Telegram communities",
+   "need": "first-hand",
+   "best_for": "Region-specific groups with recent posts",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Instagram",
+   "need": "first-hand",
+   "best_for": "Recent real photos via location tags and Reels; \"worth the hype?\" accounts",
+   "access": "Browser, Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Instagram verdict accounts such as Skip or Trip",
+   "need": "first-hand",
+   "best_for": "Whether a place is worth visiting or overhyped",
+   "access": "Browser, Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "YouTube, including Hindi travel vloggers",
+   "need": "first-hand",
+   "best_for": "Unedited walkthroughs; comments often more honest than the video",
+   "access": "API (Data API, transcripts)",
+   "region": "*",
+   "gtt": "gtt youtube"
+  },
+  {
+   "name": "X, Threads",
+   "need": "first-hand",
+   "best_for": "Live complaints: closures, crowds, scams",
+   "access": "Browser, Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Zomato, District, Swiggy Dineout, EazyDiner, Magicpin",
+   "need": "first-hand",
+   "best_for": "Indian restaurant reviews, menus, prices",
+   "access": "Browser, Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "HappyCow",
+   "need": "first-hand",
+   "best_for": "Vegetarian and vegan restaurants worldwide",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Tabelog (Japan), Dianping (China), Naver (Korea), Yelp, TheFork",
+   "need": "first-hand",
+   "best_for": "Local restaurant reviews abroad",
+   "access": "Scrape",
+   "region": "JP",
+   "gtt": null
+  },
+  {
+   "name": "Wikivoyage, Wikipedia",
+   "need": "guides",
+   "best_for": "Community guides: getting there, getting around, history",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Atlas Obscura",
+   "need": "guides",
+   "best_for": "Unusual and lesser-known places",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Lonely Planet, Rough Guides",
+   "need": "guides",
+   "best_for": "Classic destination overviews",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Condé Nast Traveller India, Outlook Traveller, National Geographic Traveller India, Travel + Leisure India",
+   "need": "guides",
+   "best_for": "Indian travel journalism, new openings",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Mint Lounge, The Hindu, Scroll, Indian Express travel sections",
+   "need": "guides",
+   "best_for": "Reported features, local festivals, offbeat stories",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Incredible India and state tourism sites",
+   "need": "guides",
+   "best_for": "Official lists, festival calendars",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Independent blogs and Substack travel writers",
+   "need": "guides",
+   "best_for": "Detailed first-hand itineraries with costs",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Indiahikes blog",
+   "need": "guides",
+   "best_for": "Trek difficulty, seasons, fitness needed",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Google Arts & Culture",
+   "need": "guides",
+   "best_for": "Museums, heritage background",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "GetYourGuide, Viator, Klook, KKday, Headout",
+   "need": "activities",
+   "best_for": "Bookable tours and tickets worldwide, with verified reviews",
+   "access": "Browser, API (partner)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Thrillophilia",
+   "need": "activities",
+   "best_for": "Indian activities, treks and adventure sports",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Airbnb Experiences, Tripadvisor experiences",
+   "need": "activities",
+   "best_for": "Small-group and local-host activities",
+   "access": "MCP, Connected",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Indiahikes, Trek The Himalayas, Bikat Adventures",
+   "need": "activities",
+   "best_for": "Organised Himalayan treks",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "AllTrails",
+   "need": "activities",
+   "best_for": "Hiking trails, difficulty, recent trail reports",
+   "access": "Connector",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Wikiloc, Komoot",
+   "need": "activities",
+   "best_for": "Recorded routes for hiking and cycling",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Strava heatmaps",
+   "need": "activities",
+   "best_for": "Where people actually walk, run and cycle",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "PADI and dive-centre listings",
+   "need": "activities",
+   "best_for": "Scuba operators and certifications",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "District, BookMyShow",
+   "need": "activities",
+   "best_for": "Concerts, shows and events in Indian cities",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Local operators found on Google Maps",
+   "need": "activities",
+   "best_for": "Paragliding, rafting, safaris, boat rides",
+   "access": "Browser, direct contact",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Maps",
+   "need": "maps",
+   "best_for": "Places, directions, drive times, opening hours, popular times",
+   "access": "API (Places, Directions), Browser",
+   "region": "*",
+   "gtt": "gtt places / gtt verify / gtt route"
+  },
+  {
+   "name": "Mappls (MapmyIndia)",
+   "need": "maps",
+   "best_for": "Detailed Indian maps and routing",
+   "access": "API",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "OpenStreetMap, Overpass",
+   "need": "maps",
+   "best_for": "Free map data for scripts",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt route --provider osm"
+  },
+  {
+   "name": "OSRM, OpenRouteService",
+   "need": "maps",
+   "best_for": "Free routing and drive-time calculation",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt route --provider osm"
+  },
+  {
+   "name": "HERE, Mapbox",
+   "need": "maps",
+   "best_for": "Routing and maps for scripts",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Apple Maps, Waze",
+   "need": "maps",
+   "best_for": "Live traffic and alternative routes",
+   "access": "App",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Organic Maps, Maps.me",
+   "need": "maps",
+   "best_for": "Offline maps for remote areas",
+   "access": "App",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Earth",
+   "need": "maps",
+   "best_for": "Terrain, how remote a place really is",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Street View, Mapillary",
+   "need": "maps",
+   "best_for": "Real ground photos of roads, hotels and viewpoints",
+   "access": "API, Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Citymapper",
+   "need": "maps",
+   "best_for": "Public transport in big cities abroad",
+   "access": "App",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Naver Maps, Kakao Maps (Korea), Amap, Baidu Maps (China), Yandex Maps",
+   "need": "maps",
+   "best_for": "Local maps where Google is weak",
+   "access": "Browser",
+   "region": "CN",
+   "gtt": null
+  },
+  {
+   "name": "India Meteorological Department (IMD)",
+   "need": "conditions",
+   "best_for": "Official Indian forecasts, warnings, monsoon status",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Open-Meteo",
+   "need": "conditions",
+   "best_for": "Free forecasts and historical weather for scripts",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt weather"
+  },
+  {
+   "name": "AccuWeather, Tomorrow.io, Vaisala Xweather",
+   "need": "conditions",
+   "best_for": "Forecasts, alerts, air quality",
+   "access": "Connector",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Windy, Ventusky",
+   "need": "conditions",
+   "best_for": "Wind, cloud and rain maps",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "meteoblue",
+   "need": "conditions",
+   "best_for": "Detailed forecasts, including astronomy \"seeing\"",
+   "access": "Browser, API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Clear Outside",
+   "need": "conditions",
+   "best_for": "Cloud cover by hour for stargazing",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "lightpollutionmap.info",
+   "need": "conditions",
+   "best_for": "How dark the sky really is",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "timeanddate.com, Stellarium, PhotoPills",
+   "need": "conditions",
+   "best_for": "Sun and moon times, positions, phases",
+   "access": "Scrape, App; `sky.py` calculates locally",
+   "region": "*",
+   "gtt": "gtt sky"
+  },
+  {
+   "name": "IQAir, CPCB",
+   "need": "conditions",
+   "best_for": "Air quality",
+   "access": "API, Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Google Maps popular times",
+   "need": "conditions",
+   "best_for": "How crowded a place gets by hour and day",
+   "access": "API (SerpApi)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Recent Instagram and Google Maps photos",
+   "need": "conditions",
+   "best_for": "What it actually looks like this week",
+   "access": "Browser, Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Maps and Mappls traffic",
+   "need": "conditions",
+   "best_for": "Live road conditions",
+   "access": "API",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Border Roads Organisation, state police and PWD handles on X",
+   "need": "conditions",
+   "best_for": "Mountain pass and road closures",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "NDMA alerts, USGS earthquake feed",
+   "need": "conditions",
+   "best_for": "Disasters and natural events",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "State permit portals: White Rann (rannpermit.gujarat.gov.in), Inner Line Permits (Arunachal, Nagaland, Mizoram, Manipur), Ladakh, Sikkim protected areas",
+   "need": "official",
+   "best_for": "Entry permits",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Forest safari booking: Rajasthan (Ranthambore, Jhalana), Gir (girlion.gujarat.gov.in), MP Online (Kanha, Bandhavgarh, Pench), Kaziranga, Corbett",
+   "need": "official",
+   "best_for": "Safari slots, which sell out early",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "ASI online ticketing",
+   "need": "official",
+   "best_for": "Monument tickets and timings",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Temple trusts (Mahakaleshwar, Tirupati, Vaishno Devi and others)",
+   "need": "official",
+   "best_for": "Darshan slots, aarti bookings",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Indian e-Visa portal, other countries' e-visa portals, VFS Global",
+   "need": "official",
+   "best_for": "Visas",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "IATA Travel Centre, Sherpa",
+   "need": "official",
+   "best_for": "Entry rules, transit visas, documents needed",
+   "access": "Browser, API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Ministry of External Affairs, US State Department, UK FCDO advisories",
+   "need": "official",
+   "best_for": "Safety and travel advisories",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "WHO, CDC Travelers' Health",
+   "need": "official",
+   "best_for": "Vaccines and health advice by country",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "State and district government sites",
+   "need": "official",
+   "best_for": "Public holidays, local fairs, closures",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Airports Authority of India, DigiYatra",
+   "need": "official",
+   "best_for": "Airport rules and faster entry",
+   "access": "Browser, App",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "HDFC SmartBuy, Axis Travel Edge, ICICI iShop, Amex Travel",
+   "need": "money",
+   "best_for": "Card reward multipliers on flights and hotels",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Bank and card offer pages, booking sites' offer pages",
+   "need": "money",
+   "best_for": "Current discount codes and their fine print",
+   "access": "Scrape",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "TechnoFino forum, CardExpert, CardInsider, r/CreditCardsIndia",
+   "need": "money",
+   "best_for": "Which card and portal gives the best value this month",
+   "access": "Scrape, API (Reddit)",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Airline and hotel loyalty programmes, AwardWallet",
+   "need": "money",
+   "best_for": "Points balances, transfers, redemptions",
+   "access": "Browser, API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "seats.aero, point.me",
+   "need": "money",
+   "best_for": "Where points buy the most",
+   "access": "API, Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "CashKaro, GoPaisa",
+   "need": "money",
+   "best_for": "Cashback on top of booking-site prices",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Google Flights tracking, Skyscanner and Kayak alerts, Hopper, SlickTrip",
+   "need": "money",
+   "best_for": "Price-drop alerts",
+   "access": "Browser, Connector",
+   "region": "*",
+   "gtt": "gtt flights"
+  },
+  {
+   "name": "Wise, XE",
+   "need": "money",
+   "best_for": "Exchange rates and transfers abroad",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Niyo, Scapia, BookMyForex",
+   "need": "money",
+   "best_for": "Forex cards and zero-markup cards",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Policybazaar, Acko, Tata AIG, Digit",
+   "need": "money",
+   "best_for": "Travel insurance comparison",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Airalo, Holafly, Ubigi, Jio and Airtel international packs",
+   "need": "money",
+   "best_for": "Mobile data abroad",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Splitwise",
+   "need": "money",
+   "best_for": "Splitting group trip costs",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Lens, TinEye, Bing Visual Search, Yandex Images",
+   "need": "verification",
+   "best_for": "Where an image first appeared",
+   "access": "Browser, API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "ExifTool",
+   "need": "verification",
+   "best_for": "Camera, date and location data inside a photo",
+   "access": "Local tool",
+   "region": "*",
+   "gtt": "gtt image"
+  },
+  {
+   "name": "InVID-WeVerify",
+   "need": "verification",
+   "best_for": "Image and video verification toolkit",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Hive, Sightengine AI-image detectors",
+   "need": "verification",
+   "best_for": "Likelihood an image is AI-generated",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Street View, Mapillary, Flickr geotagged photos",
+   "need": "verification",
+   "best_for": "Real photos of the place to compare with marketing images",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Wayback Machine",
+   "need": "verification",
+   "best_for": "How a page or price changed over time",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt fetch (archives a copy)"
+  },
+  {
+   "name": "WHOIS lookups",
+   "need": "verification",
+   "best_for": "How old a website is and who owns it",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "BuiltWith",
+   "need": "verification",
+   "best_for": "Affiliate and ad trackers on a page",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Ads Transparency Center, Meta Ad Library",
+   "need": "verification",
+   "best_for": "Whether a business advertises heavily, and what it claims",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "The skill's own scripts",
+   "need": "verification",
+   "best_for": "`review_audit.py`, `source_score.py`, `injection_scan.py`, `confidence.py`",
+   "access": "Local",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "SerpApi",
+   "need": "plumbing",
+   "best_for": "Google Flights, Hotels, hotel reviews and price calendar, Maps and reviews, Booking.com, Airbnb, YouTube",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "HasData, DataForSEO, Bright Data",
+   "need": "plumbing",
+   "best_for": "Google Flights and search results, large-scale page fetching",
+   "access": "API, MCP",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Apify",
+   "need": "plumbing",
+   "best_for": "Ready-made scrapers for Google Maps, Booking.com, Tripadvisor, Airbnb, Reddit, Instagram and more",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Outscraper",
+   "need": "plumbing",
+   "best_for": "Google Maps reviews in bulk",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Firecrawl, Jina Reader, ScrapingBee, ZenRows",
+   "need": "plumbing",
+   "best_for": "Turning any page into clean text",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Playwright, Puppeteer",
+   "need": "plumbing",
+   "best_for": "Your own browser automation, using your logins",
+   "access": "Local",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Google Places API",
+   "need": "plumbing",
+   "best_for": "Places, reviews, photos, hours",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt places / gtt verify / gtt route"
+  },
+  {
+   "name": "Reddit API, Arctic Shift archive",
+   "need": "plumbing",
+   "best_for": "Reddit posts and comments, current and historical",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt reddit"
+  },
+  {
+   "name": "YouTube Data API and transcript tools",
+   "need": "plumbing",
+   "best_for": "Video search, comments, transcripts",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt youtube"
+  },
+  {
+   "name": "Tripadvisor Content API",
+   "need": "plumbing",
+   "best_for": "Ratings, reviews and locations",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Booking.com Demand API, Expedia Rapid, Agoda affiliate API",
+   "need": "plumbing",
+   "best_for": "Live hotel availability and prices",
+   "access": "API (partner)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Travelpayouts, Duffel, Ignav, Amadeus Enterprise, Sabre",
+   "need": "plumbing",
+   "best_for": "Flight and hotel inventory",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Wikipedia and Wikivoyage APIs",
+   "need": "plumbing",
+   "best_for": "Background and guide text",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Common Crawl",
+   "need": "plumbing",
+   "best_for": "Bulk web archive for large analyses",
+   "access": "Download",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "BCMTouring forums",
+   "need": "first-hand",
+   "best_for": "Long Indian road-trip travelogues with dated photos; riders' road reports",
+   "access": "Browser / Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "xBhp, Ghumakkar",
+   "need": "first-hand",
+   "best_for": "Rider and amateur travelogues",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "IndiaMike",
+   "need": "first-hand",
+   "best_for": "India-specific Q&A (may be archived; check first)",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Regional-language e-papers (Dainik Bhaskar, Rajasthan Patrika, Divya Bhaskar, Lokmat)",
+   "need": "first-hand",
+   "best_for": "Local closures, festival dates, road conditions; search in the regional language",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Drikpanchang",
+   "need": "conditions",
+   "best_for": "Lunar festival dates; moonrise by city",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Nager.Date, Calendarific",
+   "need": "conditions",
+   "best_for": "Public and regional holidays",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Wego long-weekend calendar",
+   "need": "conditions",
+   "best_for": "Long-weekend demand spikes",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "State forest department safari portals",
+   "need": "misc",
+   "best_for": "Quotas, closure days, monsoon closures",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "internetshutdowns.in",
+   "need": "misc",
+   "best_for": "Risk of no connectivity in a region",
+   "access": "Scrape",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "IRCTC eCatering, Zoop",
+   "need": "official",
+   "best_for": "Veg meals on trains",
+   "access": "Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Railways MCPs (traintrack-mcp, railways-mcp, irctc-mcp)",
+   "need": "trains",
+   "best_for": "PNR, availability, live status (unofficial data)",
+   "access": "MCP",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "gosom/google-maps-scraper",
+   "need": "maps",
+   "best_for": "~300 reviews per place, per-rating histogram, popular times",
+   "access": "Scrape (local CLI)",
+   "region": "*",
+   "gtt": "gtt reviews import-gosom"
+  },
+  {
+   "name": "Google Maps Experience agent tools",
+   "need": "maps",
+   "best_for": "Place resolution, business status, routes, weather, review insights",
+   "access": "MCP (Cloud key)",
+   "region": "*",
+   "gtt": "host MCP (mapstools) or gtt route/places"
+  },
+  {
+   "name": "Skiplagged MCP",
+   "need": "conditions",
+   "best_for": "Hidden-city fares, flexible-date calendars",
+   "access": "MCP (no key)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "fli / fast-flights",
+   "need": "flights",
+   "best_for": "Google Flights cheapest dates and routes",
+   "access": "MCP / CLI",
+   "region": "*",
+   "gtt": "gtt flights"
+  },
+  {
+   "name": "osm-mcp",
+   "need": "maps",
+   "best_for": "Road distances, route optimisation, POIs",
+   "access": "MCP (no key)",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "BestTime.app",
+   "need": "conditions",
+   "best_for": "Foot-traffic forecast by hour",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Wikimedia Pageviews, Wikidata",
+   "need": "popularity",
+   "best_for": "Popularity score for novelty",
+   "access": "API",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Overture Maps Places",
+   "need": "maps",
+   "best_for": "Open POI data with confidence scores; cross-check that places exist",
+   "access": "Download",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "SynthID Detector, contentcredentials.org/verify, c2pa-mcp",
+   "need": "verification",
+   "best_for": "Watermark and provenance checks (a negative result proves nothing)",
+   "access": "Browser / MCP",
+   "region": "*",
+   "gtt": "gtt image"
+  },
+  {
+   "name": "Xiaohongshu (RED)",
+   "need": "first-hand",
+   "best_for": "Recent real photos for China, Japan, South-East Asia",
+   "access": "Browser",
+   "region": "CN",
+   "gtt": null
+  },
+  {
+   "name": "Pantip, Wongnai",
+   "need": "first-hand",
+   "best_for": "Thailand forum and food reviews",
+   "access": "Scrape",
+   "region": "TH",
+   "gtt": null
+  },
+  {
+   "name": "Foody.vn",
+   "need": "first-hand",
+   "best_for": "Vietnam food",
+   "access": "Scrape",
+   "region": "VN",
+   "gtt": null
+  },
+  {
+   "name": "Retty",
+   "need": "first-hand",
+   "best_for": "Japan food, beside Tabelog",
+   "access": "Scrape",
+   "region": "JP",
+   "gtt": null
+  },
+  {
+   "name": "Navitime, Jorudan",
+   "need": "trains",
+   "best_for": "Japan transit",
+   "access": "Browser",
+   "region": "JP",
+   "gtt": null
+  },
+  {
+   "name": "bahn.de",
+   "need": "trains",
+   "best_for": "Rail timetables across Europe",
+   "access": "Browser",
+   "region": "EU",
+   "gtt": null
+  },
+  {
+   "name": "Sherpa Requirements API; Travel Buddy visa API; MEA visa-free list",
+   "need": "official",
+   "best_for": "Visa, passport validity, transit and vaccination rules for an Indian passport",
+   "access": "API / Browser",
+   "region": "IN",
+   "gtt": null
+  },
+  {
+   "name": "Google Hotels price tracking",
+   "need": "money",
+   "best_for": "Price-drop alerts on a specific hotel and dates, for rebooking refundable stays",
+   "access": "Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Paid-post tags (#ad, #collab, #sponsored, #partnership)",
+   "need": "verification",
+   "best_for": "Spotting paid or gifted influencer posts (a missing label proves nothing)",
+   "access": "Rule in source scoring",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Forum trip reports with a post-trip verdict (Reddit, BCMTouring, TripAdvisor forums)",
+   "need": "first-hand",
+   "best_for": "Ground truth for the larger test set",
+   "access": "MCP / Scrape",
+   "region": "IN",
+   "gtt": "gtt reddit"
+  },
+  {
+   "name": "COMI-LINGUA (Hinglish, Roman and Devanagari)",
+   "need": "verification",
+   "best_for": "Hinglish text for testing the review detector's language handling",
+   "access": "Download",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "NVIDIA SkillEvaluator; Inspect AI; promptfoo; agent-vcr / mcp-recorder",
+   "need": "evals",
+   "best_for": "With-vs-without-skill evaluation and recorded tool replies",
+   "access": "CLI",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Gmail (booking confirmations)",
+   "need": "bookings",
+   "best_for": "Confirmation numbers, dates, cancellation deadlines from booking emails",
+   "access": "gwscli / Workspace MCP (read-only, user approves each outside sender)",
+   "region": "*",
+   "gtt": "gtt mail search / gtt mail facts"
+  },
+  {
+   "name": "Google Calendar",
+   "need": "bookings",
+   "best_for": "Clashes with work, events and leave",
+   "access": "gwscli / Workspace MCP (read-only)",
+   "region": "*",
+   "gtt": "gtt calendar"
+  },
+  {
+   "name": "Chrome DevTools MCP / browser-harness (user's logged-in Chrome)",
+   "need": "browser",
+   "best_for": "Last resort for sites with no API or that block fetching: MakeMyTrip, IRCTC, safari/permit portals, card portals",
+   "access": "MCP / Browser",
+   "region": "*",
+   "gtt": null
+  },
+  {
+   "name": "Arctic Shift (Reddit archive API)",
+   "need": "first-hand",
+   "best_for": "Reddit posts and comments without login; Reddit's own JSON refuses anonymous use",
+   "access": "API",
+   "region": "*",
+   "gtt": "gtt reddit"
+  }
+ ]
+}

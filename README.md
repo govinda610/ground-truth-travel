@@ -1,0 +1,135 @@
+# ground-truth-travel
+
+**An Agent Skill that makes AI trip planning sceptical, personal and checked.** It works in Claude Code, Codex, Pi,
+Google Antigravity and other apps that support [Agent Skills](https://agentskills.io), plus an MCP server for desktop
+apps.
+
+AI travel advice tends to repeat what the web says: "the salt glows under the full moon", "a magical sunset", a 4.9
+rating from the hotel's own website, a 3-hour drive that takes 5. It recommends what a foreign tourist would find
+exotic, even if it's everyday where you live. It guesses moonrise times, forgets dinner on the last day, and books
+three nights for one sight.
+
+This skill gives the agent rules and tools to stop doing that:
+
+- **Judges novelty against you**, not the internet: what's familiar at home, where you've been, your best comparable
+  ("a safari? compared with Kaziranga?").
+- **Labels every claim**: official, first-hand, review or marketing, with a date and a grade A-D. Marketing is never
+  stated as fact; grades the evidence doesn't support are rejected by code.
+- **Calculates instead of guessing**: sun and moon (with darkness at a given time), real drive times and the best stop
+  order, weather or 10-year climate normals, landed cost with taxes, fees and card forex.
+- **Checks that places exist and are open**, and that a quoted page really says what's cited.
+- **Audits reviews** for bursts, staff-name clusters, one-review accounts and gaps between verified-stay and open
+  platforms, and pulls out the complaints that matter to *you* (cleanliness, food, noise...).
+- **Checks the whole plan** before you see it: meals that fit your diet, every transfer with a provider, drive hours,
+  moonlight vs "stargazing", nights that unlock nothing new, budget. Verdict: valid, invalid or infeasible.
+- **Treats web pages as data**: hidden text aimed at AI agents is flagged and the page excluded.
+- **Remembers you through your agent's own memory**: short, tagged preference lines per traveller; never bookings,
+  documents or whereabouts.
+
+## Quick start
+
+```bash
+git clone https://github.com/govinda610/ground-truth-travel
+cd ground-truth-travel
+./install.sh                     # links the skill into Claude Code, ~/.agents (Codex, Pi), Antigravity; gtt onto PATH
+gtt doctor                       # what works here and what to set up next
+```
+
+Needs Python 3.9+. [uv](https://docs.astral.sh/uv/) is recommended: `bin/gtt` uses it to add the two small packages
+(astral, Pillow) and to run `fli`/`yt-dlp` on demand. Without uv it runs on plain `python3`.
+
+Then ask your agent something like: *"We're two vegetarians from Pune, 5 days in late March, want somewhere genuinely
+different from the Western Ghats, clean bathrooms matter most. Plan it."*
+
+## The tools
+
+Every command prints JSON, so any agent (or you) can use them.
+
+```bash
+gtt sky --lat 23.72 --lon 69.48 --date 2026-11-24 --tz Asia/Kolkata --at 19:30
+#  moonrise 17:41, full, 100% lit; at 19:30 "bright moonlight: stars and Milky Way washed out"
+gtt route "Bhuj" "Dholavira" "Mandvi" "Dhordo" "Bhuj" --optimize      # best order + real drive times
+gtt verify "Some Resort, Town" "Some Cafe, Town"                      # exists? open? ambiguous?
+gtt check my-trip.json                                                # the plan checker
+gtt reviews audit reviews.json --summary booking=7.1/10:412 --priorities cleanliness,food
+gtt fetch https://example.com/top-10 --query "crowds"                 # visible text + marketing/injection flags
+gtt sources --need trains --region IN                                 # which of 212 sources to use, and how
+```
+
+Full list: `gtt help` or [references/tools-and-setup.md](ground-truth-travel/references/tools-and-setup.md).
+
+| Area | Commands | Works without keys? |
+| --- | --- | --- |
+| Conditions | `sky`, `weather` | yes |
+| Routes and places | `route`, `matrix`, `places`, `verify` | yes (OpenStreetMap); better with a Google key |
+| Evidence | `fetch`, `cite`, `reviews`, `reddit`, `youtube`, `image` | yes |
+| Prices | `flights`, `cost` | yes |
+| Plan | `check`, `profile`, `sources` | yes |
+| Your bookings | `mail`, `calendar` (read-only) | needs Google's `gwscli` sign-in |
+
+## Optional setup
+
+- **Google Routes + Places** (better drive times, stop optimisation, open/closed status): an API key restricted to
+  Routes API and Places API (New) as `GTT_ROUTES_API_KEY` / `GTT_PLACES_API_KEY`. Calls are capped below Google's free
+  monthly allowances.
+- **Booking emails and calendar**: Google's official `gwscli` with an OAuth client marked as an AI agent, read-only.
+  Steps in [tools-and-setup.md](ground-truth-travel/references/tools-and-setup.md#google-workspace-booking-emails-calendar-read-only).
+- **Full review sets**: [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper) via Docker.
+- **Browser fallback** for sites with no API: [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
+  on your own logged-in Chrome.
+
+## Per app
+
+| App | Install | Notes |
+| --- | --- | --- |
+| Claude Code | `./install.sh` (links `~/.claude/skills`) | full |
+| Codex CLI / app | `./install.sh` (links `~/.agents/skills`) | full; MCP config in harnesses.md |
+| Pi | `./install.sh` (links `~/.agents/skills`) | full |
+| Antigravity app / IDE / CLI | `./install.sh` (links the `~/.gemini/...` skill folders) | full |
+| Claude desktop / claude.ai | `./install.sh --zip`, upload `dist/ground-truth-travel.zip` | cloud sandbox can't reach travel sites: add `gtt mcp` as a local MCP server |
+
+Details: [references/harnesses.md](ground-truth-travel/references/harnesses.md).
+
+## Privacy
+
+- Nothing personal lives in this repo. Your preferences live in your agent's memory; trips in your own `trip.json`.
+- Keys come from environment variables or the OS keychain.
+- Gmail and Calendar are read-only; only extracted facts (dates, booking codes, amounts) are returned, and Google's
+  per-sender approval is passed to you.
+- The skill never books, pays or sends messages.
+
+## Layout
+
+```
+ground-truth-travel/          the skill (this folder is what gets installed)
+  SKILL.md                    rules and workflow (short; details load on demand)
+  references/                 method, evidence, memory, trip schema, tools, harnesses
+  bin/gtt                     launcher
+  gtt/                        the tools (Python, stdlib-first) + MCP server
+  catalog/sources.json        212 sources by need and region
+  templates/trip.template.json
+tests/                        offline unit tests and fixtures (./tests/run.sh)
+evals/                        5 tasks, with vs without the skill
+install.sh                    link into every app; --zip for Claude desktop
+PLAN.md                       design, status, next steps
+```
+
+## Limitations
+
+- Free fallbacks are weaker: OSRM has no traffic; OpenStreetMap misses many small businesses ("unconfirmed", not
+  "doesn't exist").
+- Google's Places API returns only 5 reviews; full audits need a scrape.
+- Scrapers and unofficial endpoints (Google Flights via fli, Arctic Shift, YouTube via yt-dlp) can break.
+- The review audit is evidence to weigh, not a fake-review verdict.
+- Room-tax rules are built in for India only so far; other countries are treated as tax-inclusive with a warning.
+
+## Credits
+
+Builds on [astral](https://github.com/sffjunkie/astral), [fli](https://github.com/punitarani/fli),
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper),
+[Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift), [OSRM](https://project-osrm.org),
+[Nominatim](https://nominatim.org), [Open-Meteo](https://open-meteo.com), and Google's
+[gwscli](https://developers.google.com/workspace/guides/workspace-cli). Layout ideas from
+[borski/travel-hacking-toolkit](https://github.com/borski/travel-hacking-toolkit).
+
+MIT licence.

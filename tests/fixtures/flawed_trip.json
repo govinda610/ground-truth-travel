@@ -1,0 +1,52 @@
+{
+ "schema": "gtt.trip/1",
+ "name": "Salt desert full-moon weekend (deliberately flawed example)",
+ "tz": "Asia/Kolkata",
+ "country": "IN",
+ "currency": "INR",
+ "budget": {"total": 20000},
+ "limits": {"max_drive_hours_per_day": 6},
+ "travellers": [
+  {"name": "asha", "home": "Jodhpur, Rajasthan", "diet": ["vegetarian"],
+   "weights": {"cleanliness": 5, "offbeat": 4, "value": 3},
+   "familiar": ["desert", "camel-ride", "fort", "full-moon"],
+   "comparables": {"salt-flat": "Sambhar Lake", "wildlife": "Kaziranga"},
+   "done": ["jaisalmer"]}
+ ],
+ "stays": [
+  {"id": "tent", "name": "Festival tent city", "check_in": "2026-11-23", "nights": 2, "price_per_night": 7600,
+   "tax_included": false, "country": "IN", "meals_included": ["breakfast", "dinner"], "refundable": false},
+  {"id": "town", "name": "Town hotel", "check_in": "2026-11-25", "nights": 1, "price_per_night": 3000,
+   "tax_included": false, "country": "IN", "meals_included": ["breakfast"],
+   "price_source": {"source": "booking.com", "fetched": "2026-01-01T10:00:00+05:30"}}
+ ],
+ "days": [
+  {"date": "2026-11-23", "items": [
+   {"type": "transfer", "from": "Ahmedabad", "to": "Tent city", "mode": "car", "depart": "07:00", "hours": 7.5},
+   {"type": "meal", "slot": "lunch", "place": "Highway dhaba"}
+  ]},
+  {"date": "2026-11-24", "items": [
+   {"type": "experience", "name": "Camel cart ride at sunset", "tags": ["camel-ride"], "start": "17:00", "hours": 1.5, "cost": 1200},
+   {"type": "meal", "slot": "lunch", "place": "Tent city buffet", "diet_ok": true},
+   {"type": "experience", "name": "Stargazing on the white salt", "tags": ["salt-flat", "night-sky"], "start": "19:30", "hours": 2,
+    "needs_dark_sky": true, "lat": 23.72, "lon": 69.48, "cost": 500, "source": "tent city website"}
+  ]},
+  {"date": "2026-11-25", "items": [
+   {"type": "experience", "name": "Salt flat again at night", "tags": ["salt-flat"], "start": "20:00", "hours": 1.5},
+   {"type": "transfer", "from": "Tent city", "to": "Town", "mode": "car", "provider": "Hotel car", "depart": "10:00", "hours": 1.7,
+    "source": "route:google"},
+   {"type": "meal", "slot": "lunch", "place": "Town cafe", "diet_ok": true},
+   {"type": "meal", "slot": "dinner", "place": "Town thali", "diet_ok": true}
+  ]},
+  {"date": "2026-11-26", "items": [
+   {"type": "transfer", "from": "Town", "to": "Ahmedabad", "mode": "car", "provider": "Local taxi", "depart": "09:00", "hours": 6.5,
+    "source": "route:google"},
+   {"type": "meal", "slot": "lunch", "place": "Highway dhaba", "diet_ok": true}
+  ]}
+ ],
+ "claims": [
+  {"id": "glow", "text": "The salt glows silver under the full moon", "type": "experience", "grade": "A",
+   "supports": ["stay:tent"],
+   "sources": [{"url": "https://tentcity.example/blog", "kind": "marketing", "owner_benefits": true, "fetched": "2026-11-20"}]}
+ ]
+}

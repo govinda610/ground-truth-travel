@@ -1,0 +1,54 @@
+# trip.json (read by `gtt check`, `gtt cost`, `gtt profile`)
+
+One file per trip, kept in the user's trip folder (not in this skill, not in memory). Example:
+`templates/trip.template.json`. Unknown fields are ignored, so add notes freely.
+
+```jsonc
+{
+  "schema": "gtt.trip/1",
+  "name": "...",
+  "tz": "Asia/Kolkata",                 // needed for sky checks
+  "country": "IN",                      // tax rules for stays (gtt cost)
+  "currency": "INR", "home_currency": "INR", "card_forex_markup": 0.035,
+  "budget": {"total": 60000},
+  "limits": {"max_drive_hours_per_day": 6, "max_active_hours_per_day": 13},
+  "meal_budget_per_day": 1500,          // optional floor for meals in gtt cost
+  "travellers": [{
+    "name": "asha", "home": "...", "diet": ["vegetarian"], "mobility": "no long stairs",
+    "weights": {"cleanliness": 5, "offbeat": 4, "value": 3},       // 1-5
+    "familiar": ["desert", "camel-ride"],                           // tags; experiences with these tags are flagged
+    "comparables": {"wildlife": "Kaziranga"}, "done": ["jaisalmer"], // done: names never to suggest
+    "non_negotiables": ["clean bathroom", "card payment"], "stated": ["diet"], "inferred": ["offbeat"]
+  }],
+  "stays": [{
+    "id": "s1", "name": "...", "check_in": "2026-12-07", "nights": 2,
+    "price_per_night": 5200, "tax_included": false, "fees": 0, "fees_per_night": false,
+    "meals_included": ["breakfast", "dinner"], "refundable": true, "cancel_by": "2026-12-01",
+    "reason": "only needed when a night unlocks nothing new",
+    "price_source": {"source": "booking.com", "url": "...", "fetched": "2026-11-27T10:00:00+05:30"}
+  }],
+  "days": [{
+    "date": "2026-12-07",
+    "meals_exempt": [],                 // e.g. ["breakfast"] when flying early
+    "items": [
+      {"type": "transfer", "from": "...", "to": "...", "mode": "car", "provider": "Hotel car / backup: taxi",
+       "depart": "08:00", "hours": 3.9, "source": "route:google", "cost": 4000,
+       "price_source": {"source": "driver quote", "fetched": "..."}},
+      {"type": "meal", "slot": "lunch", "place": "...", "diet_ok": true},
+      {"type": "experience", "name": "...", "tags": ["archaeology"], "start": "13:30", "hours": 3, "cost": 300,
+       "source": "...", "reason": "why it beats their comparable (if familiar or repeated)",
+       "needs_dark_sky": false, "needs_moon": false, "lat": 23.9, "lon": 70.2}
+    ]
+  }],
+  "claims": [{
+    "id": "c1", "text": "...", "type": "experience", "grade": "A",   // type sets staleness (evidence.md)
+    "supports": ["stay:s1", "2026-12-07#3"],                         // items whose money depends on it
+    "sources": [{"url": "...", "kind": "first-hand", "published": "2026-10-01", "fetched": "...", "quote": "...",
+                 "owner_benefits": false}],
+    "contradicted": false
+  }]
+}
+```
+
+The first tag of an experience is its primary kind: repeats of the same primary tag on different days are flagged
+unless one has a `reason`. Day items are referenced as `YYYY-MM-DD#n` (1-based).

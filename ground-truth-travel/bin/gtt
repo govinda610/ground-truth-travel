@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Launcher for the ground-truth-travel tools. Works from any directory and through symlinks.
+# With uv: adds astral (sky) and Pillow (image EXIF) on the fly, cached after the first run.
+# Without uv: runs with whatever python3 has; commands that need a missing package say so.
+set -euo pipefail
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SKILL_DIR="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+export PYTHONPATH="$SKILL_DIR${PYTHONPATH:+:$PYTHONPATH}"
+if command -v uv >/dev/null 2>&1 && [ -z "${GTT_NO_UV:-}" ]; then
+  exec uv run --quiet --no-project --with "astral>=3.2,<4" --with "pillow>=10" python -m gtt "$@"
+fi
+exec python3 -m gtt "$@"

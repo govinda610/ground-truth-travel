@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+.DS_Store
+.env
+*.env
+# personal data never belongs in this repo
+trips/
+profile*.json
+!ground-truth-travel/templates/*.json
+gmaps-output/
+gmaps-queries.txt
+evals/runs/

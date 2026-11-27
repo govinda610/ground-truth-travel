@@ -1,0 +1,54 @@
+{
+ "schema": "gtt.trip/1",
+ "name": "Salt desert new-moon loop (example that should pass)",
+ "tz": "Asia/Kolkata",
+ "country": "IN",
+ "currency": "INR",
+ "budget": {"total": 60000},
+ "limits": {"max_drive_hours_per_day": 6},
+ "travellers": [
+  {"name": "asha", "diet": ["vegetarian"], "familiar": ["desert", "camel-ride", "fort"],
+   "comparables": {"salt-flat": "Sambhar Lake"}}
+ ],
+ "stays": [
+  {"id": "ruins", "name": "Cottage near the Harappan site", "check_in": "2026-12-07", "nights": 1, "price_per_night": 5200,
+   "tax_included": false, "country": "IN", "meals_included": ["breakfast", "dinner"], "refundable": true,
+   "price_source": {"source": "booking.com", "fetched": "__NOW__"}},
+  {"id": "salt", "name": "Village bhunga near the salt flat", "check_in": "2026-12-08", "nights": 2, "price_per_night": 4500,
+   "tax_included": false, "country": "IN", "meals_included": ["breakfast", "dinner"], "refundable": true,
+   "price_source": {"source": "hotel direct (WhatsApp quote)", "fetched": "__NOW__"}}
+ ],
+ "days": [
+  {"date": "2026-12-07", "items": [
+   {"type": "transfer", "from": "Bhuj", "to": "Harappan site", "mode": "car", "provider": "Taxi (quote) / backup: hotel car",
+    "depart": "08:00", "hours": 3.9, "source": "route:google", "cost": 4000, "price_source": {"source": "driver quote", "fetched": "__NOW__"}},
+   {"type": "meal", "slot": "lunch", "place": "Site canteen", "diet_ok": true},
+   {"type": "experience", "name": "Harappan city ruins and fossil park", "tags": ["archaeology"], "start": "13:30", "hours": 3,
+    "cost": 300, "source": "ASI ticket page"}
+  ]},
+  {"date": "2026-12-08", "items": [
+   {"type": "transfer", "from": "Harappan site", "to": "Salt flat village", "mode": "car", "provider": "Same taxi",
+    "depart": "09:00", "hours": 2.0, "source": "route:google", "cost": 3500, "price_source": {"source": "driver quote", "fetched": "__NOW__"}},
+   {"type": "meal", "slot": "lunch", "place": "Village kitchen", "diet_ok": true},
+   {"type": "experience", "name": "Salt flat after dark, new moon", "tags": ["salt-flat", "night-sky"], "start": "21:00", "hours": 2,
+    "needs_dark_sky": true, "lat": 23.72, "lon": 69.48, "cost": 200, "source": "permit portal",
+    "reason": "salt flat differs from Sambhar: it is the stars on a dark horizon, not the salt"}
+  ]},
+  {"date": "2026-12-09", "items": [
+   {"type": "experience", "name": "Craft villages: block print and bell metal", "tags": ["crafts"], "start": "10:00", "hours": 4,
+    "cost": 0},
+   {"type": "meal", "slot": "lunch", "place": "Craft village cafe", "diet_ok": true}
+  ]},
+  {"date": "2026-12-10", "items": [
+   {"type": "transfer", "from": "Salt flat village", "to": "Bhuj airport", "mode": "car", "provider": "Hotel car / backup: taxi",
+    "depart": "09:00", "hours": 1.7, "source": "route:google", "cost": 2500, "price_source": {"source": "hotel quote", "fetched": "__NOW__"}},
+   {"type": "meal", "slot": "lunch", "place": "Airport", "diet_ok": true}
+  ]}
+ ],
+ "claims": [
+  {"id": "dark", "text": "The salt flat is dark enough for stars on a new-moon night away from the festival lights",
+   "type": "experience", "grade": "A", "supports": ["2026-12-08#3"],
+   "sources": [{"url": "https://www.reddit.com/r/IndiaTravel/comments/example1/", "kind": "first-hand", "published": "__NOW__"},
+               {"url": "https://www.team-bhp.com/forum/travelogues/example2.html", "kind": "first-hand", "published": "__NOW__"}]}
+ ]
+}
