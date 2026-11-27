@@ -247,3 +247,11 @@ class HotelParsing(unittest.TestCase):
         r = _parse_goibibo({"link": "x", "text": "3 | Hotel | 100 Ratings | 4.2 | /5 | Praveg Resort | Dholavira | ₹2158 off | Pay"})
         self.assertIsNone(r["price"])
         self.assertEqual(r["name"], "Praveg Resort")
+
+
+class RedditQueries(unittest.TestCase):
+    def test_single_keyword_queries(self):
+        from gtt.reddit import _keywords
+        self.assertEqual(_keywords("Rann of Kutch"), ["rann", "kutch"])
+        self.assertEqual(_keywords("the best place to visit in India"), ["visit"])
+        self.assertEqual(_keywords("Taj Mahal"), ["taj", "mahal"])

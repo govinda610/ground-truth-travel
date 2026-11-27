@@ -17,21 +17,31 @@ DEFAULT_SUBS = {"IN": ["IndiaTravel", "india", "travel", "solotravel"], "*": ["t
 VERDICT = re.compile(r"\b(?:worth it|not worth|overrated|underrated|skip|vs\.?|versus|regret|disappoint\w*|tourist trap|honest)\b", re.I)
 
 
+STOP = {"the", "of", "in", "at", "on", "a", "an", "and", "or", "to", "vs", "trip", "travel", "visit", "visiting", "tour",
+        "tourism", "place", "places", "guide", "tips", "help", "plan", "planning", "itinerary", "india", "best", "good"}
+
+
+def _keywords(place: str) -> list[str]:
+    """Arctic Shift times out on multi-word/phrase searches; single keywords work. Query each, rank locally."""
+    words = [w for w in re.findall(r"[\w']+", place) if w.lower() not in STOP and len(w) > 2]
+    return list(dict.fromkeys(words))[:4] or [place]
+
+
 def _get(path: str, params: dict) -> list:
-    for attempt in range(3):
-        throttle("arctic", 1.5)
+    for attempt in range(4):
+        throttle("arctic", 2.0)
         try:
-            res = http_json(f"{API}/{path}?{qs(params)}", timeout=40)
+            res = http_json(f"{API}/{path}?{qs(params)}", timeout=45)
         except GttError as e:
-            if attempt == 2:
+            if attempt == 3:
                 raise
             if "422" in e.code or "429" in e.code or "timeout" in e.message.lower():
-                time.sleep(4 * (attempt + 1))
+                time.sleep(3 * (attempt + 1))
                 continue
             raise
         if res.get("error"):
-            if "slow down" in str(res["error"]).lower() and attempt < 2:
-                time.sleep(4 * (attempt + 1))
+            if "slow down" in str(res["error"]).lower() and attempt < 3:
+                time.sleep(3 * (attempt + 1))
                 continue
             raise GttError(f"Arctic Shift: {res['error']}", "narrow the query (one place name) or retry in a minute", "upstream")
         return res.get("data") or []
@@ -41,21 +51,29 @@ def _get(path: str, params: dict) -> list:
 def search(place: str, subreddits: list[str] | None = None, region: str = "IN", downside: bool = False,
            after: str | None = None, limit: int = 15) -> dict:
     subs = subreddits or DEFAULT_SUBS.get(region.upper(), DEFAULT_SUBS["*"])
-    posts, errors = [], []
+    posts, errors, seen = [], [], set()
     for sub in subs:
-        try:
-            rows = _get("posts/search", {"subreddit": sub, "title": place, "limit": 100, "after": after,
-                                         "fields": "id,title,selftext,created_utc,subreddit,author"})
-        except GttError as e:
-            errors.append(f"r/{sub}: {e.message}")
-            continue
-        posts += rows
+        for kw in _keywords(place):
+            try:
+                rows = _get("posts/search", {"subreddit": sub, "title": kw, "limit": 100, "after": after,
+                                             "fields": "id,title,selftext,created_utc,subreddit"})
+            except GttError as e:
+                errors.append(f"r/{sub} '{kw}': {e.message}")
+                continue
+            for r in rows:
+                if r.get("id") not in seen:
+                    seen.add(r.get("id"))
+                    posts.append(r)
     out = []
+    kws = [k.lower() for k in _keywords(place)]
     for p in posts:
         body = (p.get("selftext") or "").replace("\n", " ")
         if body.strip() in ("[removed]", "[deleted]"):
             body = ""
         text = f"{p.get('title', '')} {body}"
+        title = p.get("title", "").lower()
+        if sum(k in title for k in kws) < min(2, len(kws)):
+            continue  # want posts about the place, not one loose keyword
         down = len(DOWNSIDES.findall(text))
         verdict = bool(VERDICT.search(text))
         if downside and not (down or verdict):
@@ -65,8 +83,9 @@ def search(place: str, subreddits: list[str] | None = None, region: str = "IN", 
                     "excerpt": body[:240], "downside_words": down, "verdict_language": verdict,
                     "url": f"https://www.reddit.com/r/{p.get('subreddit')}/comments/{p['id']}/"})
     out.sort(key=lambda x: (-(x["downside_words"] > 0 or x["verdict_language"]), -int(x["date"].replace("-", ""))))
-    return {"ok": True, "source": "arctic-shift (Reddit archive)", "query": place, "subreddits": subs, "posts": out[:limit],
-            "errors": errors, "next": "read promising threads with `gtt reddit comments <id>`"}
+    return {"ok": bool(out), "source": "arctic-shift (Reddit archive), one keyword per query", "query": place, "keywords": kws,
+            "subreddits": subs, "posts": out[:limit], "errors": errors[:4],
+            "next": "read promising threads with `gtt reddit comments <id>`; if nothing, use the host's web search with site:reddit.com"}
 
 
 def comments(post_id: str, limit: int = 40) -> dict:
