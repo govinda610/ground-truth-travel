@@ -146,11 +146,19 @@ def fetch(url: str, max_chars: int = 2000, query: str | None = None, refresh: bo
         raise GttError("only http(s) URLs", code="bad_input")
     page = None if refresh else cache_get("pages", url, 7 * 86400)
     if page is None:
-        status, raw, final = http(url, headers={"Accept": "text/html,application/xhtml+xml",
-                                                "User-Agent": "Mozilla/5.0 (compatible; ground-truth-travel/0.1)"})
+        from . import hostfetch
+        got = hostfetch.get_html(url)  # the host app's fetcher when configured
+        if got is not None:
+            html, status = got
+            final = url
+        else:
+            status, raw, final = http(url, headers={"Accept": "text/html,application/xhtml+xml",
+                                                    "User-Agent": "Mozilla/5.0 (compatible; ground-truth-travel/0.1)"})
+            html = raw.decode(_charset(raw), "replace")
         if status >= 400:
-            raise GttError(f"HTTP {status} for {host(url)}", "try web search's cached copy, the Wayback Machine, or the browser fallback", f"http_{status}")
-        html = raw.decode(_charset(raw), "replace")
+            raise GttError(f"HTTP {status} for {host(url)}",
+                           "try the Wayback Machine, set GTT_FETCH_CMD to a working fetcher, or as a last resort the "
+                           "user's Chrome (gtt browser page)", f"http_{status}")
         a = analyse_html(html, final)
         page = {"url": url, "final_url": final, "status": status, "fetched": iso_now(),
                 "sha256": hashlib.sha256(a["text"].encode()).hexdigest(), **a}

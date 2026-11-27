@@ -20,6 +20,9 @@ BASIC = ["id", "displayName", "formattedAddress", "location", "businessStatus", 
 RATINGS = BASIC + ["rating", "userRatingCount", "priceLevel", "regularOpeningHours.weekdayDescriptions", "websiteUri"]
 REVIEWS = RATINGS + ["reviews", "reviewSummary"]
 LEVELS = {"basic": (BASIC, "places_pro"), "ratings": (RATINGS, "places_enterprise"), "reviews": (REVIEWS, "places_atmosphere")}
+STOP = {"the", "a", "an", "and", "of", "hotel", "resort", "spa", "club", "cafe", "café", "restaurant", "homestay", "guest",
+        "house", "palace", "inn", "lodge", "villa", "cottage", "camp", "safari", "tours", "tour", "travel", "park", "temple",
+        "fort", "museum", "lake", "beach", "point", "view", "viewpoint", "national", "site", "gate", "road", "street"}
 
 
 def places_key() -> str | None:
@@ -33,6 +36,17 @@ def _days_since(stamp: str | None) -> int | None:
         return (now_utc() - t).days
     except (TypeError, ValueError):
         return None
+
+
+def _tokens(text: str) -> set:
+    import re
+    return {t for t in re.findall(r"[a-z0-9]+", (text or "").lower()) if t not in STOP and len(t) > 1}
+
+
+def _matches(query: str, name: str) -> bool:
+    """The result's name must contain the distinctive words of the query, or vice versa."""
+    q, n = _tokens(query), _tokens(name)
+    return bool(q) and bool(n) and (q <= n or n <= q)
 
 
 def _shape(p: dict) -> dict:
@@ -75,8 +89,11 @@ def search(query: str, level: str = "basic", limit: int = 5, near: str | None = 
         body["locationBias"] = {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": 30000.0}}
     spend(sku)
     res = http_json(SEARCH_URL, "POST", body, {"X-Goog-Api-Key": key, "X-Goog-FieldMask": ",".join("places." + f for f in fields)})
-    out = {"ok": True, "provider": "google_places", "level": level, "query": query,
-           "results": [_shape(p) for p in res.get("places", [])]}
+    shaped = [_shape(p) for p in res.get("places", [])]
+    named = [r for r in shaped if _matches(query, r.get("name") or "")]
+    # Google's text search returns nearby places when nothing matches the name: those are not matches.
+    out = {"ok": True, "provider": "google_places", "level": level, "query": query, "results": named,
+           "name_mismatches_dropped": [{"name": r.get("name"), "address": r.get("address")} for r in shaped if r not in named][:3]}
     cache_put("places", cache_key, out)
     return out
 
@@ -105,8 +122,13 @@ def verify(names: list[str], level: str = "basic", provider: str = "auto") -> di
     """Resolve each name; say whether it exists, is open, and whether the match is ambiguous."""
     rows = []
     for name in names:
-        res = search(name, level=level, limit=3, provider=provider)
+        res = search(name, level=level, limit=5, provider=provider)
         hits = res["results"]
+        if res["provider"] == "google_places" and not hits and res.get("name_mismatches_dropped"):
+            rows.append({"query": name, "verdict": "not_found",
+                         "google_instead_returned": [m["name"] for m in res["name_mismatches_dropped"]],
+                         "action": "no place of that name: drop it or fix the name; never present it as real"})
+            continue
         if not hits and res["provider"] == "openstreetmap":
             rows.append({"query": name, "verdict": "unconfirmed", "action": "OpenStreetMap is thin on businesses and sites: confirm "
                          "on Google Maps (host Maps tool, Places key, or browser) before using or dropping it"})

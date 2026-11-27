@@ -121,6 +121,10 @@ def check(trip: dict) -> dict:
             if it.get("cost") and it.get("type") in ("transfer", "experience") and not (it.get("price_source") or it.get("source")):
                 r.add("warning", "unsourced_price", where, f"cost {it['cost']} has no source or timestamp",
                       "record where the price came from and when (price_source: {source, fetched})")
+            _check_booking_window(r, trip, it, date, where)
+            if it.get("type") == "experience" and (it.get("last_mile") is None) and it.get("needs_transfer"):
+                r.add("warning", "last_mile_unknown", where, "no last-mile plan (taxi union, no app cabs, last bus/boat time)",
+                      "find how people actually get there and back, and the last departure")
         windows.sort()
         for (s1, e1, w1), (s2, e2, w2) in zip(windows, windows[1:]):
             if s2 < e1 - 1:
@@ -146,6 +150,7 @@ def check(trip: dict) -> dict:
             if not familiar.intersection(tags) and (primary not in seen or e.get("reason")):
                 new_by_date.setdefault(date, []).append(e)
             seen.add(primary)
+    _check_health(r, trip, days)
     _check_nights(r, nights, new_by_date)
     for t, dates in tag_dates.items():
         if len(dates) > 1:
@@ -255,6 +260,62 @@ def _check_stays(r: Report, trip: dict) -> None:
             r.add("warning", "stale_price", where, "price is older than 24 h or undated", "re-check before booking")
         if s.get("refundable") is None:
             r.add("info", "refund_terms_unknown", where, "cancellation terms not recorded", "note the free-cancellation deadline")
+        _check_booking_window(r, trip, s, s.get("check_in", "?"), where)
+        cb = s.get("cancel_by")
+        if s.get("refundable") and cb and _age_days(f"{cb}T23:59:59") is not None and parse_date(cb) < now_utc().date():
+            r.add("warning", "cancel_window_passed", where, f"free cancellation ended {cb}", "the price is now committed; decide to keep or rebook")
+
+
+def _check_health(r: Report, trip: dict, days: list) -> None:
+    limits = trip.get("limits") or {}
+    max_alt = limits.get("max_altitude_m")
+    party_mob = profile.merge(trip.get("travellers", []))["mobility"]
+    for day in days:
+        for n, it in enumerate(day.get("items", []), 1):
+            where = f"{day.get('date')} #{n} {it.get('name') or it.get('to') or it.get('type')}"
+            alt = it.get("altitude_m")
+            if alt and max_alt and float(alt) > float(max_alt):
+                r.add("error", "altitude", where, f"{alt} m is above the party's limit ({max_alt} m)",
+                      "choose a lower route, add acclimatisation nights, or get a doctor's OK")
+            if alt and float(alt) >= 3000 and it.get("type") == "transfer" and not (it.get("acclimatised") or trip.get("acclimatisation_nights")):
+                r.add("warning", "altitude", where, f"sleeping/travelling at {alt} m: plan acclimatisation (first night lower, slow ascent)",
+                      "add acclimatisation nights before; watch for headache, nausea, breathlessness at rest")
+            if (it.get("mode") or "").lower() in ("car", "taxi", "self-drive") and it.get("hill_road") and it.get("hours") and float(it["hours"]) > 4:
+                r.add("warning", "hill_drive", where, f"{it['hours']} h on hill roads: motion sickness, fatigue, no driving after dark",
+                      "split the drive, carry motion-sickness remedies, start early")
+            if it.get("heat_c") and float(it["heat_c"]) >= 42 and it.get("hours") and float(it["hours"]) >= 2 and not it.get("indoor"):
+                r.add("warning", "heat", where, f"{it['heat_c']} C for {it['hours']} h outdoors", "shift to early morning/evening; water and shade")
+    if party_mob:
+        for day in days:
+            for n, it in enumerate(day.get("items", []), 1):
+                if it.get("walking_km") and float(it["walking_km"]) > 3:
+                    r.add("warning", "mobility", f"{day.get('date')} #{n}", f"{it['walking_km']} km walking; party notes: {'; '.join(party_mob)}",
+                          "check transport inside the site, benches, stairs")
+
+
+def _check_booking_window(r: Report, trip: dict, item: dict, date: str, where: str) -> None:
+    """Train tickets, safari permits, festival camps and flights sell on a schedule: when does booking open, and is it open?"""
+    opens = item.get("booking_opens") or item.get("opens")
+    if item.get("book") is False or not item.get("cost"):
+        return
+    if opens is None:
+        if item.get("needs_booking"):
+            r.add("warning", "booking_window_unknown", where, "needs booking but no opening date recorded",
+                  "find when sales open (ARP, permit portal, camp season) and set booking_opens; set book: false if walk-in")
+        return
+    try:
+        opens_on = parse_date(opens)
+    except GttError:
+        r.add("warning", "booking_window_unknown", where, f"booking_opens {opens!r} is not a date", "use YYYY-MM-DD")
+        return
+    today = now_utc().date()
+    service = parse_date(date) if date != "?" else today
+    if today < opens_on:
+        r.add("warning", "not_yet_bookable", where, f"booking opens {opens_on} ({(opens_on - today).days} days from now)",
+              "set a reminder for the opening day; have the ID/payment ready")
+    elif opens_on <= today and item.get("sellout_risk") and not item.get("booked"):
+        r.add("warning", "sellout_risk", where, f"bookable since {opens_on} and sells out; not yet booked",
+              "book now or have a fallback slot")
 
 
 def _check_claims(r: Report, trip: dict) -> None:

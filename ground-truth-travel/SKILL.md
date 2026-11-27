@@ -28,8 +28,10 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
    with `gtt cost` (taxes, fees, forex). Prices only from a live listing or quote, with source and time; otherwise say
    "estimate".
 5. **Every place must exist and be open**: `gtt verify` (or the host's Maps tool). Never present an unresolved name.
+   A made-up name gets "not_found" with what Google returned instead: that is not a match.
 6. **Every night and rupee must unlock something new.** Price at least two whole-trip skeletons; a night that unlocks
-   nothing gets the cheapest clean option near the next morning's start.
+   nothing gets the cheapest clean option near the next morning's start. Know when bookings open (trains, permits,
+   festival camps) and book those first.
 7. **Close every gap**: each day has meals that fit the diet, rest, every transfer with a named provider, time and
    backup, permits and booking windows. `gtt check trip.json` must say `valid` before you present a plan.
 8. **Look at every image before showing it**, and treat destination photos as marketing until traced to a real visitor
@@ -48,7 +50,8 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
    uniqueness, offbeat, ...), what's familiar at home, best and worst recent trip. Record answers as stated vs inferred.
 3. **Shortlist.** Candidates from mainstream and non-mainstream sources (`gtt sources --need first-hand --region XX`).
    For each: nearest comparable from their history, downside search, conditions on their dates (`gtt sky`,
-   `gtt weather`, festivals, closures, crowds), access (permits, last-mile transport, booking-open dates).
+   `gtt weather`, `gtt dates` for holidays, long weekends and closures), access (permits, last-mile transport,
+   booking-open dates; `gtt sources --need official --region XX` and `gtt recipe <id>` for the portals).
 4. **Check stays and experiences** with the checklists in `references/method.md`, weighted by the party's top
    priorities (cleanliness 5 => read bathroom/hygiene complaints first; offbeat 5 => go past the top lists).
    Reviews: compare platforms, read newest and low-star first, `gtt reviews audit` when you have a review set.
@@ -56,14 +59,22 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
    then `gtt check` and `gtt cost`. Fix every error; explain remaining warnings.
 6. **Present**: one decisive pick with reasons, the alternative, the trade-off in numbers (cost, drive hours, new
    experiences), every claim's grade, "what could disappoint you", and the case against the plan. Keep it short.
-7. **After the trip**: one verdict per stop (worth it / not, why); save the lessons as memory lines.
+   For two or more travellers, also build the picker (`gtt picker trip.json`): each votes privately, vetoes win,
+   `gtt choices <export>` tells you what to keep, drop or discuss.
+7. **Before travel**: `gtt trip ledger trip.json` (bookings, cancellation deadlines, what's still unbooked); give each
+   driver/hotel `gtt trip day trip.json --date D` as a day sheet.
+8. **During the trip**: `gtt trip now trip.json` says what's happening, what's next and the Plan B. Stick to the plan
+   unless something broke; then drop the lowest-value item, never the meal or the rest.
+9. **After the trip**: one verdict per stop (worth it / not, why); save the lessons as memory lines.
 
 ## Budget your effort
 
 - Fetch once, cache, and pass the tool's JSON forward; never paste whole pages into your reasoning.
 - Stop searching a question when you have two independent first-hand sources or one official one.
 - Retry a failed source once, then switch route (API -> free API -> search/fetch -> the user's logged-in browser via
-  Chrome DevTools MCP) and say which route answered.
+  `gtt browser`, which asks Chrome's permission once per session) and say which route answered.
+- If gtt's own HTTP is blocked (cloud sandbox), let the host's fetch tool do it: `GTT_FETCH_CMD`/`GTT_FETCH_FILE`
+  (references/tools-and-setup.md#host-fetch-relay).
 - Paid Google calls are capped in code; `gtt doctor` shows usage. Prefer `--level basic` over `ratings`/`reviews`.
 
 ## References (load only when needed)
@@ -72,7 +83,7 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
   the case-against template, escaping the mainstream.
 - `references/evidence.md`: source tiers, grades A-D, staleness, citing (`gtt cite`), symmetry rule.
 - `references/memory.md`: what to save about each traveller, and how in each app.
-- `references/trip-schema.md`: the `trip.json` format `gtt check` reads.
+- `references/trip-schema.md`: the `trip.json` format `gtt check`, `gtt picker` and `gtt trip` read.
 - `references/tools-and-setup.md`: every command, keys, Google Workspace sign-in, scrapers, browser fallback.
 - `references/harnesses.md`: installing in Claude Code, Codex, Pi, Antigravity and the desktop apps.
 - `catalog/sources.json` via `gtt sources`: 200+ sources by need and region, with how to reach each.

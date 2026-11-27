@@ -14,6 +14,7 @@ Run `bin/gtt doctor` to see what works in the current environment.
 | `places QUERY [--level basic\|ratings\|reviews] [--near lat,lon]` | Find places; ratings; up to 5 reviews | Google key, else OSM |
 | `verify NAME...` | Exists? open? ambiguous? stale (no review in 90 days)? | Google key, else OSM |
 | `weather --lat --lon --date [--days]` | Forecast (<=14 days) or 10-year normals | - (Open-Meteo) |
+| `holidays --country IN --year 2027`, `dates --country --start --end [--closed Monday]`, `moon --lat --lon --start --end --tz` | Public holidays and crowds, long weekends, weekly closures; best nights for stars vs moonlight | - (timeanddate.com) |
 | `fetch URL [--query words] [--max-chars]` | Visible text, hidden/AI-aimed text flags, marketing signals; archived | - |
 | `cite URL "quote"` | Does the page really say it? | - |
 | `check trip.json` | Meals, transfers, drive hours, overlaps, sky, filler nights, familiar/done, budget, grades | - |
@@ -27,7 +28,27 @@ Run `bin/gtt doctor` to see what works in the current environment.
 | `mail search [--query]`, `mail facts THREAD` | Booking emails, extracted facts only | gwscli, signed in |
 | `calendar --start --end` | Events in a window | gwscli, signed in |
 | `image FILE\|URL` | EXIF, AI labels, C2PA | Pillow (bin/gtt adds it); exiftool/c2patool optional |
+| `sources [--need] [--region]`, `recipe <id>` | Best sources for a need; how to read sites with no API | - |
+| `picker trip.json`, `choices file.json` | Build the self-contained picker page; read the exported votes | - |
+| `trip now\|day\|ledger trip.json` | During-trip: what's next, printable day sheet, booking ledger | - |
+| `browser status\|page\|fetch` | Last resort: read through the user's own Chrome | Chrome with remote debugging allowed |
 | `sources [--need] [--region]` | Which sources serve a need and how to reach them | - |
+
+## Host fetch relay
+
+When gtt's own HTTP is blocked (Claude desktop's cloud sandbox, a restricted Codex sandbox), let the host's fetch
+tool fetch and hand the HTML to gtt, so the same visible-text, injection and marketing analysis runs:
+
+- `export GTT_FETCH_CMD='curl -sL --max-time 30 -A Mozilla/5.0'` (any command; `$1` is the URL, or it is appended)
+- or `export GTT_FETCH_FILE=/tmp/gtt_host.html`: the agent fetches the page with its own tool into that file, then
+  runs `gtt fetch <url>`.
+- A web-search MCP with fetch/extract tools works well this way.
+
+## Sites with no API (recipes)
+
+`gtt sources --need stays --region IN` lists them; `gtt recipe makemytrip-hotels` gives the URL pattern, the fields
+to read and what to confirm elsewhere. Try `gtt fetch` first; if the page is built in JavaScript or blocks fetching,
+`gtt browser page <url>` renders it in the user's Chrome (one DevTools prompt per session). Read only.
 
 ## Google Maps Platform (Routes, Places)
 
@@ -36,7 +57,9 @@ below them (`GTT_CAP_<SKU>_DAY` / `_MONTH` to change; usage in `~/.config/ground
 
 1. Create a Google Cloud project with billing; enable **Routes API** and **Places API (New)**.
 2. Create an API key restricted to those two APIs. Also set a daily quota cap in the Cloud console: that's what stops
-   a bill if anything goes wrong.
+   a bill if anything goes wrong. From the command line:
+   `gcloud services api-keys update <key> --api-target=service=routes.googleapis.com --api-target=service=places.googleapis.com`
+   (to add Places to an existing key, list every service again: the flag replaces the whole list).
 3. Give it to gtt: `export GTT_ROUTES_API_KEY=...` and `GTT_PLACES_API_KEY=...` (or one `GOOGLE_MAPS_API_KEY`).
    On macOS you can keep keys in the keychain and set `GTT_ROUTES_KEYCHAIN=<service>` / `GTT_PLACES_KEYCHAIN=<service>`.
 
@@ -78,15 +101,21 @@ Google may expose only a sample of reviews to anonymous browsers.
 
 ## Browser fallback (last resort)
 
-For sites with no API or that block fetching (Indian OTAs, IRCTC, safari and permit portals, card portals), drive the
-user's own logged-in Chrome:
+For sites with no API or that block fetching (Indian OTAs, IRCTC, safari and permit portals, card portals), read
+through the user's own logged-in Chrome:
 
-- **Chrome DevTools MCP**: add `npx -y chrome-devtools-mcp@latest --autoConnect` (Chrome with remote debugging
-  allowed) or `--browserUrl http://127.0.0.1:9222` to the host's MCP config.
-- Or a host browser tool (Claude in Chrome, browser-harness, Antigravity's browser).
+- `gtt browser status` finds it; `gtt browser page <url>` renders and returns visible text; `gtt browser fetch <url>`
+  calls a JSON endpoint with the user's session. Chrome needs "Allow remote debugging" on
+  (chrome://inspect/#remote-debugging, Chrome 144+). Chrome shows an "Allow remote debugging?" prompt to the person
+  at the keyboard for each new connection; gtt holds one connection per session, so that is one prompt. Ask first.
+- Or add **Chrome DevTools MCP** to the host (`npx -y chrome-devtools-mcp@latest --autoConnect`), or use a host
+  browser tool (Claude in Chrome, browser-harness, Antigravity's browser).
 
-Rules: open new tabs, don't touch the user's; read only; never log in, book, pay or submit forms; record which route
-answered.
+Rules: background tabs only; read only; never log in, book, pay or submit forms; record which route answered. To
+avoid the prompt entirely, use a separate Chrome profile for the agent (its own logins, nothing to protect).
+
+Reddit: its JSON endpoints answer 403 even inside a logged-in browser, so `gtt reddit` uses the Arctic Shift archive
+over plain HTTP; fall back to a web search for very recent threads.
 
 ## Optional local tools
 

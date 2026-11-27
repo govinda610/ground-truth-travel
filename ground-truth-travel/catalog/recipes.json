@@ -1,0 +1,106 @@
+{
+ "schema": "gtt.recipes/1",
+ "note": "How to read sites that have no API. Route: try `gtt fetch` (plain HTTP) first; if the page is built in JavaScript or blocks fetching, render it in the user's own Chrome with `gtt browser page <url>` (one DevTools prompt per session) or the host's browser tool. Read only: never log in, book, pay or submit forms. Record which route answered.",
+ "recipes": [
+  {
+   "id": "irctc-train-search",
+   "need": "trains", "region": "IN", "name": "IRCTC train search and availability",
+   "url": "https://www.irctc.co.in/eticketing/trainEnq.jsf",
+   "browser_only": true,
+   "how": "Open in the user's Chrome (they are signed in). Enter from/to station codes and date; read train number, name, departure/arrival, classes with availability (AV/RLWL status).",
+   "fields": ["train_number", "train_name", "depart", "arrive", "class", "availability", "fare"],
+   "confirm": "Book only on IRCTC. Waitlist odds from ConfirmTkt: https://www.confirmtkt.com/train-running-status/<train_no> and PNR status pages.",
+   "gotcha": "Tatkal opens 10:00 (2AC/3AC/SL) and 11:00 (others) the day before; advance reservation window is 60 days (IRC 2026 rule; verify)."
+  },
+  {
+   "id": "confirmtkt-status",
+   "need": "trains", "region": "IN", "name": "ConfirmTkt train running status / route",
+   "url": "https://www.confirmtkt.com/train-running-status/<train_no>",
+   "browser_only": false,
+   "how": "gtt fetch works. Read route stations and days of running; add 1-2 h buffer for long-distance arrivals.",
+   "fields": ["route", "schedule", "delay_history"],
+   "confirm": "Live status on the day: NTES (enquiry.indianrail.gov.in) or the Where is my Train app."
+  },
+  {
+   "id": "makemytrip-hotels",
+   "need": "stays", "region": "IN", "name": "MakeMyTrip hotel listing (Indian prices, UPI/bank offers)",
+   "url": "https://www.makemytrip.com/hotels/hotel-listing/?checkin=<MMDDYYYY>&checkout=<MMDDYYYY>&city=<CITYCODE>&country=IN&searchText=<City>&roomStayQualifier=2_0_0",
+   "browser_only": true,
+   "how": "Build the URL with the dates (MMDDYYYY) and city code (search 'makemytrip hotels <city>' for the code). Read hotel name, rating/reviews, per-night price with taxes, 'pay at hotel' vs prepaid, free-cancellation date.",
+   "fields": ["name", "rating", "reviews", "price_per_night_incl_tax", "refundable_until", "offers"],
+   "confirm": "Checkout page price before paying; cross-check on one other platform."
+  },
+  {
+   "id": "agoda-hotels",
+   "need": "stays", "region": "*", "name": "Agoda search (often cheapest in India and Southeast Asia)",
+   "url": "https://www.agoda.com/search?city=<cityId>&checkIn=<YYYY-MM-DD>&los=<nights>&rooms=1&adults=<n>&children=0&textToSearch=<City>",
+   "browser_only": false,
+   "how": "The search page returns HTML over plain HTTP (cityId is in the URL after a first search). Prices are 'for X nights' pre-tax; add 12-18% tax abroad, GST in India.",
+   "fields": ["name", "rating", "reviews", "price", "tax_note", "cancellation"],
+   "confirm": "Checkout page. Agoda reviews are from verified guests."
+  },
+  {
+   "id": "booking-hotels",
+   "need": "stays", "region": "*", "name": "Booking.com search results",
+   "url": "https://www.booking.com/searchresults.html?ss=<Place>&checkin=<YYYY-MM-DD>&checkout=<YYYY-MM-DD>&group_adults=<n>&no_rooms=1&group_children=0&order=review_score_and_price",
+   "browser_only": true,
+   "how": "Blocks plain fetching (bot check); use the host's Booking connector if present, else the user's Chrome. Add '&sort=review_score_and_price' or '&order=popularity'. Verified-stay review scores here are the benchmark.",
+   "fields": ["name", "score", "reviews", "price", "cancellation_until"],
+   "confirm": "Checkout page; note the price's timestamp."
+  },
+  {
+   "id": "gir-permit",
+   "need": "official", "region": "IN", "name": "Gir lion safari permits (official)",
+   "url": "https://girlion.gujarat.gov.in/",
+   "browser_only": false,
+   "how": "gtt fetch reads the home page (notices, closure dates). Permit availability itself needs the logged-in form: use the user's Chrome. Gir is closed roughly 16 Jun-15 Oct each monsoon (verify on the site).",
+   "fields": ["permit_slots", "price", "closure_dates", "rules"],
+   "confirm": "Only the official site sells permits (the site itself warns against agents)."
+  },
+  {
+   "id": "rann-permit",
+   "need": "official", "region": "IN", "name": "White Rann permit (official)",
+   "url": "https://rannpermit.gujarat.gov.in/",
+   "browser_only": false,
+   "how": "gtt fetch reads the notice board (dates, prices, ID rules). Applying needs the form: user's Chrome.",
+   "fields": ["permit_price", "open_dates", "id_rules", "timings"],
+   "confirm": "Permit + taxi/gypsy rules change each season; check the notice board for the trip year."
+  },
+  {
+   "id": "mp-safari",
+   "need": "official", "region": "IN", "name": "Madhya Pradesh tiger safaris (Kanha, Bandhavgarh, Pench, Panna) via MP Online",
+   "url": "https://www.mponline.gov.in/Portal/Services/ForestDepartmentMPCST/Service/ShowService.aspx",
+   "browser_only": true,
+   "how": "Redirects to the forest department booking flow; use the user's Chrome. Read zone-wise slot availability, gypsy and guide fees, closure days (most parks close on Wednesday afternoons; full closure 1 Jul-30 Sep varies).",
+   "fields": ["slots_by_zone", "gypsy_fee", "guide_fee", "closed_days", "season"],
+   "confirm": "Book through MP Online only; slots for good zones sell out weeks ahead."
+  },
+  {
+   "id": "asi-tickets",
+   "need": "official", "region": "IN", "name": "ASI monument tickets and timings",
+   "url": "https://asi.payumoney.com/",
+   "browser_only": true,
+   "how": "Official ticketing (also the 'ASI tickets' app). Read Indian vs foreigner price, open days (many sites close one weekday, e.g. Taj on Friday, Dholavira museum info on the Guj tourism site), sunrise/night-ticket rules.",
+   "fields": ["price_indian", "price_foreign", "closed_day", "hours"],
+   "confirm": "Timings shift by season; check the monument's page."
+  },
+  {
+   "id": "technofino-offers",
+   "need": "money", "region": "IN", "name": "TechnoFino forum: which card/portal gives the best travel value this month",
+   "url": "https://www.technofino.in/",
+   "browser_only": true,
+   "how": "Cloudflare blocks plain fetching; the user's Chrome works. Search the forum for the booking site or card name plus the month; read the top 2-3 threads.",
+   "fields": ["card", "portal", "offer", "cap", "expiry", "fine_print"],
+   "confirm": "Bank offer page fine print; offers change monthly."
+  },
+  {
+   "id": "smartbuy",
+   "need": "money", "region": "IN", "name": "HDFC SmartBuy reward rates on booking portals",
+   "url": "https://hdfcbank.smartbuy.co.in/",
+   "browser_only": true,
+   "how": "Login needed; user's Chrome. Read points multiplier per portal and monthly caps for the user's card variant.",
+   "fields": ["portal", "multiplier", "monthly_cap", "exclusions"],
+   "confirm": "Terms on the offer page; track actual crediting in the statement."
+  }
+ ]
+}

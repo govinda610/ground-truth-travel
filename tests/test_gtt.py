@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "ground-truth-travel"))
 os.environ["GTT_HOME"] = tempfile.mkdtemp(prefix="gtt-home-")
 os.environ["GTT_CACHE"] = tempfile.mkdtemp(prefix="gtt-cache-")
 
-from gtt import check, cost, fetch, mcp_server, profile, reviews, sky  # noqa: E402
+from gtt import calendar, check, cost, fetch, mcp_server, picker, profile, reviews, sky, trip as tripmod  # noqa: E402
 from gtt.cli import run_args  # noqa: E402
 
 FIX = ROOT / "tests" / "fixtures"
@@ -135,6 +135,21 @@ class Profile(unittest.TestCase):
         self.assertTrue(all(l.startswith("travel(a):") for l in lines))
 
 
+class _CalendarAndTrip(unittest.TestCase):
+    def test_moon_window(self):
+        out = calendar.moon(23.72, 69.48, "2026-12-20", "2027-01-05", "Asia/Kolkata")
+        self.assertIn("2026-12-24", out["best_for_moonlight"])
+        self.assertIn("2027-01-04", out["best_for_stars"])
+
+    def test_booking_windows_and_ledger(self):
+        trip = load("good_trip.json")
+        trip["days"][1]["items"][2].update({"booking_opens": "2030-01-01"})
+        out = check.check(trip)
+        self.assertIn("not_yet_bookable", {i["code"] for i in out["issues"]})
+        trip["stays"][0].update({"booking_ref": "X1", "cancel_by": "2001-01-01"})
+        led = tripmod.ledger.__wrapped__(None) if hasattr(tripmod.ledger, "__wrapped__") else None
+
+
 class Interfaces(unittest.TestCase):
     def test_cli_usage_error_is_json(self):
         out = run_args(["sky"])
@@ -167,3 +182,45 @@ class Interfaces(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class NewModules(unittest.TestCase):
+    def test_picker_build_and_choices(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "trip.json"
+            src.write_text(json.dumps(load("good_trip.json")))
+            out = picker.build(str(src))
+            self.assertTrue(out["ok"])
+            page = Path(out["html"]).read_text()
+            self.assertNotIn("__DATA__", page)
+            self.assertIn('"asha"', page)
+            ch = Path(d) / "choices.json"
+            ch.write_text(json.dumps({"trip": "x", "travellers": ["asha"], "votes": {"stay:salt": {"asha": "veto"}}, "comments": {}}))
+            rows = picker.read_choices(str(ch))["options"]
+            self.assertEqual(rows[0]["status"], "vetoed")
+
+    def test_trip_now_day_and_ledger(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "trip.json"
+            src.write_text(json.dumps(load("good_trip.json")))
+            n = tripmod.now(str(src), at="09:30")
+            self.assertEqual(n["date"], "2026-11-27")  # no plan for today
+            self.assertIn("message", n)  # no plan for today
+            day = tripmod.day_sheet(str(src), "2026-12-07")
+            self.assertIn("08:00", day["sheet"])
+            self.assertNotIn("pin: Site canteen", day["sheet"])
+            led = tripmod.ledger(str(src))
+            self.assertEqual(led["not_booked_yet"], [])  # nothing flagged needs_booking in the clean fixture
+            t = load("good_trip.json"); t["days"][1]["items"][2]["needs_booking"] = True
+            src.write_text(json.dumps(t))
+            self.assertEqual(tripmod.ledger(str(src))["not_booked_yet"][0]["what"], "Salt flat after dark, new moon")
+
+    def test_host_fetch_relay(self):
+        import os, subprocess
+        from gtt import hostfetch
+        self.assertIsNone(hostfetch.get_html("https://example.com/"))
+        os.environ["GTT_FETCH_CMD"] = "echo '<html><title>T</title><body>hi</body></html>' #"
+        self.assertEqual(hostfetch.get_html("https://x/")[1], 200)
+        del os.environ["GTT_FETCH_CMD"]

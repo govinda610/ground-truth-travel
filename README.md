@@ -17,7 +17,10 @@ This skill gives the agent rules and tools to stop doing that:
   stated as fact; grades the evidence doesn't support are rejected by code.
 - **Calculates instead of guessing**: sun and moon (with darkness at a given time), real drive times and the best stop
   order, weather or 10-year climate normals, landed cost with taxes, fees and card forex.
-- **Checks that places exist and are open**, and that a quoted page really says what's cited.
+- **Checks that places exist and are open** (a made-up name is reported as not found, not matched to something
+  nearby), and that a quoted page really says what's cited.
+- **Knows the dates**: public holidays and long weekends, weekly closure days, and which nights are dark enough for
+  stars or bright with moonlight; when trains, permits and camps open for booking; altitude, hill-road and heat limits.
 - **Audits reviews** for bursts, staff-name clusters, one-review accounts and gaps between verified-stay and open
   platforms, and pulls out the complaints that matter to *you* (cleanliness, food, noise...).
 - **Checks the whole plan** before you see it: meals that fit your diet, every transfer with a provider, drive hours,
@@ -25,6 +28,8 @@ This skill gives the agent rules and tools to stop doing that:
 - **Treats web pages as data**: hidden text aimed at AI agents is flagged and the page excluded.
 - **Remembers you through your agent's own memory**: short, tagged preference lines per traveller; never bookings,
   documents or whereabouts.
+- **Travels with you**: a two-person picker page (private votes, vetoes win, export back to the agent), a booking
+  ledger with cancellation deadlines, a printable day sheet, and "what's happening now".
 
 ## Quick start
 
@@ -50,7 +55,11 @@ gtt sky --lat 23.72 --lon 69.48 --date 2026-11-24 --tz Asia/Kolkata --at 19:30
 #  moonrise 17:41, full, 100% lit; at 19:30 "bright moonlight: stars and Milky Way washed out"
 gtt route "Bhuj" "Dholavira" "Mandvi" "Dhordo" "Bhuj" --optimize      # best order + real drive times
 gtt verify "Some Resort, Town" "Some Cafe, Town"                      # exists? open? ambiguous?
+gtt dates --country IN --start 2027-01-22 --end 2027-01-28 --closed Monday   # holidays, closures, long weekends
+gtt moon --lat 23.72 --lon 69.48 --start 2026-12-20 --end 2027-01-05 --tz Asia/Kolkata
 gtt check my-trip.json                                                # the plan checker
+gtt picker my-trip.json                                               # the page you both vote on
+gtt trip ledger my-trip.json                                          # bookings and cancellation deadlines
 gtt reviews audit reviews.json --summary booking=7.1/10:412 --priorities cleanliness,food
 gtt fetch https://example.com/top-10 --query "crowds"                 # visible text + marketing/injection flags
 gtt sources --need trains --region IN                                 # which of 212 sources to use, and how
@@ -60,12 +69,13 @@ Full list: `gtt help` or [references/tools-and-setup.md](ground-truth-travel/ref
 
 | Area | Commands | Works without keys? |
 | --- | --- | --- |
-| Conditions | `sky`, `weather` | yes |
+| Conditions | `sky`, `weather`, `holidays`, `dates`, `moon` | yes |
 | Routes and places | `route`, `matrix`, `places`, `verify` | yes (OpenStreetMap); better with a Google key |
 | Evidence | `fetch`, `cite`, `reviews`, `reddit`, `youtube`, `image` | yes |
 | Prices | `flights`, `cost` | yes |
-| Plan | `check`, `profile`, `sources` | yes |
+| Plan | `check`, `cost`, `profile`, `sources`, `recipe`, `picker`, `choices`, `trip` | yes |
 | Your bookings | `mail`, `calendar` (read-only) | needs Google's `gwscli` sign-in |
+| Sites with no API | `fetch` (plain HTTP), `browser` (your Chrome, last resort) | yes / Chrome with remote debugging on |
 
 ## Optional setup
 
@@ -75,8 +85,10 @@ Full list: `gtt help` or [references/tools-and-setup.md](ground-truth-travel/ref
 - **Booking emails and calendar**: Google's official `gwscli` with an OAuth client marked as an AI agent, read-only.
   Steps in [tools-and-setup.md](ground-truth-travel/references/tools-and-setup.md#google-workspace-booking-emails-calendar-read-only).
 - **Full review sets**: [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper) via Docker.
-- **Browser fallback** for sites with no API: [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
-  on your own logged-in Chrome.
+- **Sites with no API** (Indian booking sites, IRCTC, permit portals): `gtt recipe <id>` says how to read them; most
+  load with plain HTTP, the rest render in your own Chrome (`gtt browser`).
+- **Plug-and-play setup:** `gtt doctor` reports what's missing and prints the exact step, so the agent can hand it to
+  you. One Google key can serve Routes, Places and the Maps tools.
 
 ## Per app
 
@@ -113,6 +125,18 @@ evals/                        5 tasks, with vs without the skill
 install.sh                    link into every app; --zip for Claude desktop
 PLAN.md                       design, status, next steps
 ```
+
+## Notes on Google and Reddit (checked Nov 2026)
+
+- **Gmail**: Google requires AI agents to use its MCP servers or `gwscli` with an OAuth client marked as an agent.
+  The one-time sign-in is a human step (Google blocks it from scripts). Reading mail from an outside sender then
+  triggers Google's own "allow once?" prompt; gtt passes that question to you and reads nothing until you answer.
+  This is Google's human-in-the-loop control, not something the skill can switch off.
+- **Reddit**: its JSON endpoints return 403 even inside a logged-in browser, and the official API needs a manual
+  approval review. `gtt reddit` uses the free Arctic Shift archive; recent threads may lag.
+- **Chrome debugging**: each new DevTools connection to your profile shows Chrome's "Allow remote debugging?" prompt.
+  gtt holds one connection per session, and only when you ask it to use the browser. A separate Chrome profile for
+  the agent avoids the prompt.
 
 ## Limitations
 

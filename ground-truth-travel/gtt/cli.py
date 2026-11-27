@@ -8,11 +8,11 @@ import json
 import os
 import sys
 
-from . import (__version__, check, cost, doctor, fetch, image, media, places, profile, reddit, reviews, routes, sky,
+from . import (__version__, browser, calendar as calendar_mod, check, cost, doctor, fetch, image, media, picker, places, profile, reddit, reviews, routes, sky, trip,
                sources, weather, workspace)
 from .util import GttError
 
-MODULES = [doctor, sky, routes, places, weather, fetch, check, cost, profile, reviews, reddit, media, workspace, image, sources]
+MODULES = [doctor, sky, calendar_mod, browser, routes, places, weather, fetch, check, cost, profile, reviews, reddit, media, workspace, image, sources, picker, trip]
 
 
 def build_parser() -> argparse.ArgumentParser:

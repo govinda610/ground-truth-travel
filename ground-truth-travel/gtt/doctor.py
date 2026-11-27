@@ -67,11 +67,21 @@ def doctor(quick: bool = False) -> dict:
         caps["internet"] = False
         setup.append("no internet from scripts: on Claude desktop/claude.ai the sandbox blocks most sites; use a local agent, "
                      "or let the host's own web tools fetch and pass files to gtt")
-    caps["routes"] = "google" if routes_key() else "osm (free, no traffic)"
+    if not routes_key() and not os.environ.get("GTT_ROUTES_KEYCHAIN"):
+        for svc in ("pi-maps", "gtt-routes", "google-maps"):  # well-known keychain services; nothing is printed
+            os.environ["GTT_ROUTES_KEYCHAIN"] = svc
+            if routes_key():
+                break
+            del os.environ["GTT_ROUTES_KEYCHAIN"]
+    if not places_key() and routes_key() and not os.environ.get("GTT_PLACES_KEYCHAIN"):
+        os.environ["GTT_PLACES_KEYCHAIN"] = os.environ["GTT_ROUTES_KEYCHAIN"]  # one key for both is the common setup
+        if not places_key():
+            del os.environ["GTT_PLACES_KEYCHAIN"]
+    caps["routes"] = "google (keychain)" if routes_key() and os.environ.get("GTT_ROUTES_KEYCHAIN") else ("google" if routes_key() else "osm (free, no traffic)")
     if not routes_key():
         setup.append("better drive times + stop optimisation: create a Google key with Routes API, then "
                      "export GTT_ROUTES_API_KEY=... (or GTT_ROUTES_KEYCHAIN=<keychain service>)")
-    caps["places"] = "google" if places_key() else "osm (exists only; no status/ratings)"
+    caps["places"] = "google (keychain)" if places_key() and os.environ.get("GTT_PLACES_KEYCHAIN") else ("google" if places_key() else "osm (exists only; no status/ratings)")
     if not places_key():
         setup.append("open/closed status and ratings: a Google key with Places API (New) as GTT_PLACES_API_KEY")
     caps["flights (fli)"] = "installed" if _which("fli") else ("via uvx" if _which("uvx") else False)

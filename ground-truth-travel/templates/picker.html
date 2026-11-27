@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · trip picker</title>
+<style>
+  :root { --ink:#1c1c1e; --muted:#6b6b70; --line:#e3e3e6; --bg:#fafafa; --card:#fff; --pick:#1f7a4d; --maybe:#b7791f; --veto:#b3261e; --agree:#e6f4ec; --split:#fdf3e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 14px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; flex:1 1 200px; }
+  .who { display:flex; gap:6px; }
+  .who button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; }
+  .who button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .totals { font-size:14px; color:var(--muted); }
+  main { padding:12px; display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; display:grid; gap:8px; }
+  .card.vetoed { opacity:.55; } .card.agreed { background:var(--agree); } .card.split { background:var(--split); }
+  .card h2 { margin:0; font-size:17px; }
+  .sub { color:var(--muted); font-size:14px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .vote { display:flex; gap:6px; }
+  .vote button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
+  .vote button[data-v="pick"][aria-pressed="true"] { background:var(--pick); color:#fff; border-color:var(--pick); }
+  .vote button[data-v="maybe"][aria-pressed="true"] { background:var(--maybe); color:#fff; border-color:var(--maybe); }
+  .vote button[data-v="veto"][aria-pressed="true"] { background:var(--veto); color:#fff; border-color:var(--veto); }
+  .status { font-size:13px; padding:3px 8px; border-radius:999px; background:#eee; }
+  .status.agreed { background:var(--pick); color:#fff; } .status.split { background:var(--maybe); color:#fff; } .status.vetoed { background:var(--veto); color:#fff; }
+  textarea { width:100%; min-height:38px; font:inherit; border:1px solid var(--line); border-radius:8px; padding:6px; }
+  .comments { font-size:14px; } .comments div { border-left:3px solid var(--line); padding:2px 8px; margin:3px 0; }
+  .hidden { display:none; }
+  .note { font-size:13px; color:var(--muted); }
+  details { font-size:14px; } summary { cursor:pointer; color:var(--muted); }
+  .export { border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 12px; font-size:14px; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="who" id="who" aria-label="who is voting"></div>
+  <div class="totals" id="totals"></div>
+  <button class="export" id="export">Export choices</button>
+</header>
+<main id="grid"></main>
+<script>
+const DATA = /*__DATA__*/null;
+const KEY = "gtt-picker:" + (DATA.name || "trip");
+let state = JSON.parse(localStorage.getItem(KEY) || "null") || { votes: {}, comments: {}, who: DATA.travellers[0] };
+const fmt = n => (DATA.currency || "") + " " + Number(n || 0).toLocaleString("en-IN");
+
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function statusOf(id) {
+  const by = state.votes[id] || {}; const names = DATA.travellers;
+  if (names.some(n => by[n] === "veto")) return "vetoed";
+  if (names.length > 1 && names.every(n => by[n] === "pick")) return "agreed";
+  if (names.some(n => by[n] === "pick") && names.some(n => !by[n])) return "pending";
+  if (names.some(n => by[n] === "pick") && names.some(n => by[n] === "maybe")) return "split";
+  if (names.length === 1 && by[names[0]] === "pick") return "agreed";
+  return "pending";
+}
+function render() {
+  document.getElementById("title").textContent = DATA.name;
+  const who = document.getElementById("who"); who.innerHTML = "";
+  for (const n of DATA.travellers) {
+    const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", n === state.who);
+    b.onclick = () => { state.who = n; save(); render(); }; who.appendChild(b);
+  }
+  const grid = document.getElementById("grid"); grid.innerHTML = "";
+  for (const o of DATA.options) {
+    const st = statusOf(o.id);
+    const card = document.createElement("section"); card.className = "card " + st; card.dataset.id = o.id;
+    const h = document.createElement("h2"); h.textContent = o.name; card.appendChild(h);
+    const sub = document.createElement("div"); sub.className = "sub";
+    sub.textContent = [o.sub, o.price ? fmt(o.price) : ""].filter(Boolean).join(" · "); card.appendChild(sub);
+    if (o.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = o.note; card.appendChild(n); }
+    const row = document.createElement("div"); row.className = "row";
+    const vote = document.createElement("div"); vote.className = "vote"; vote.setAttribute("aria-label", "your vote");
+    for (const [v, label] of [["pick", "Pick"], ["maybe", "Maybe"], ["veto", "Veto"]]) {
+      const b = document.createElement("button"); b.dataset.v = v; b.textContent = label;
+      b.setAttribute("aria-pressed", (state.votes[o.id] || {})[state.who] === v);
+      b.onclick = () => { const by = state.votes[o.id] = state.votes[o.id] || {}; by[state.who] = by[state.who] === v ? undefined : v; save(); render(); };
+      vote.appendChild(b);
+    }
+    row.appendChild(vote);
+    const s = document.createElement("span"); s.className = "status " + st; s.textContent = st; row.appendChild(s);
+    card.appendChild(row);
+    const ta = document.createElement("textarea"); ta.placeholder = "Comment as " + state.who + "…"; ta.value = "";
+    ta.onchange = () => { const list = state.comments[o.id] = state.comments[o.id] || []; if (ta.value.trim()) { list.push({ who: state.who, text: ta.value.trim() }); save(); render(); } };
+    card.appendChild(ta);
+    const cs = (state.comments[o.id] || []); if (cs.length) {
+      const c = document.createElement("div"); c.className = "comments";
+      for (const x of cs) { const d = document.createElement("div"); d.textContent = `${x.who}: ${x.text}`; c.appendChild(d); }
+      card.appendChild(c);
+    }
+    grid.appendChild(card);
+  }
+  const agreed = DATA.options.filter(o => statusOf(o.id) === "agreed" || statusOf(o.id) === "split");
+  const total = agreed.reduce((a, o) => a + (o.price || 0), 0);
+  const newExp = agreed.filter(o => o.kind === "experience").length;
+  document.getElementById("totals").textContent =
+    `${agreed.length} of ${DATA.options.length} kept · ${fmt(total)}${DATA.budget ? " of " + fmt(DATA.budget) : ""} · ${newExp} experiences · plan check: ${DATA.verdict || "?"}`;
+}
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([JSON.stringify({ trip: DATA.name, travellers: DATA.travellers, votes: state.votes, comments: state.comments, exported: new Date().toISOString() }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (DATA.name || "trip").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "-choices.json"; a.click();
+};
+render();
+</script>
+</body>
+</html>
