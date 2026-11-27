@@ -72,7 +72,7 @@ picker, choices, trip (now/day/ledger), browser (start/stop/login/page/fetch/sta
   closures (catalog/seasons.json, sourced), altitude/hill/heat/mobility, budget, evidence grades.
 - **Picker**: embedded photos (visitor/brochure/unverified, source, date), offline route sketch + Maps link, votes.
 - **Price watch** with drop alerts; cron line documented.
-- SKILL.md ~95 lines; 12 recipes, 212 sources, 8 season entries; 27 offline tests; 5 eval tasks.
+- SKILL.md ~95 lines; 12 recipes, 212 sources, 8 season entries; 24 offline tests; 5 eval tasks.
 
 Verified live 2026-11-27/28: Google Routes and Places (one key), OSRM, Nominatim, Open-Meteo, timeanddate holidays,
 Arctic Shift, fli, yt-dlp, gwscli read-only, headless Booking/Agoda/Goibibo/IRCTC, web-search MCP relay (TechnoFino
