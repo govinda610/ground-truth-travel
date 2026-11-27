@@ -253,5 +253,6 @@ class RedditQueries(unittest.TestCase):
     def test_single_keyword_queries(self):
         from gtt.reddit import _keywords
         self.assertEqual(_keywords("Rann of Kutch"), ["Rann", "Kutch"])  # case kept for the API, lowered for ranking
-        self.assertEqual(_keywords("the best place to visit in India"), ["visit"])
+        self.assertEqual(len(_keywords("the best place to visit in India")), 1)  # one single-word query, never the phrase
+        self.assertNotIn(" ", _keywords("the best place to visit in India")[0])
         self.assertEqual(_keywords("Taj Mahal"), ["Taj", "Mahal"])

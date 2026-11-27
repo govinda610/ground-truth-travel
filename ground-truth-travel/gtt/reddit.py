@@ -24,7 +24,10 @@ STOP = {"the", "of", "in", "at", "on", "a", "an", "and", "or", "to", "vs", "trip
 def _keywords(place: str) -> list[str]:
     """Arctic Shift times out on multi-word/phrase searches; single keywords work. Query each, rank locally."""
     words = [w for w in re.findall(r"[\w']+", place) if w.lower() not in STOP and len(w) > 2]
-    return list(dict.fromkeys(words))[:4] or [place]
+    if words:
+        return list(dict.fromkeys(words))[:4]
+    # every word was a stopword: use the longest words rather than the whole phrase (phrases time out upstream)
+    return sorted(set(re.findall(r"[\w']+", place)), key=len, reverse=True)[:1]
 
 
 def _get(path: str, params: dict) -> list:
