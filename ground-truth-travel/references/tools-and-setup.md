@@ -37,6 +37,12 @@ Run `bin/gtt doctor` to see what works in the current environment.
 | `browser status\|start\|stop\|login\|page\|fetch` | gtt's own headless Chrome for JavaScript sites | Chrome installed |
 | `sources [--need] [--region]` | Which sources serve a need and how to reach them | - |
 
+## Settings that stick (`gtt config`)
+
+`gtt config set fetch_mcp http://127.0.0.1:8765/mcp`, `gtt config set routes_keychain <service>` and so on write
+`~/.config/ground-truth-travel/config.json`, which gtt reads in every app and shell (agents' shells often skip
+`.zshrc`). Environment variables still win. Secrets are refused: keep keys in the keychain.
+
 ## Host fetch relay
 
 When gtt's own HTTP is blocked (Claude desktop's cloud sandbox, a restricted Codex sandbox), let the host's fetch

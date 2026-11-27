@@ -74,6 +74,11 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
 
 - Fetch once, cache, and pass the tool's JSON forward; never paste whole pages into your reasoning.
 - Stop searching a question when you have two independent first-hand sources or one official one.
+- **Host tools first for searching and reading.** gtt has no web search: use the app's own search/fetch tools
+  (web-search MCP, WebFetch, ...) to find and skim pages. Use `gtt fetch` only for a page you will cite as evidence:
+  it screens hidden instructions and keeps the copy `gtt cite` checks quotes against. Prefer the host's Maps MCP and
+  booking connectors when present; gtt's versions are for when they're missing or can't do the job (stop order,
+  ratings, landed cost).
 - `gtt fetch` escalates by itself (plain HTTP -> the host's fetch tool if configured -> gtt's own headless Chrome)
   and reports the route in `route`/`tried`. If all fail, say so; never guess the page's content.
 - gtt's browser is its own Chrome profile: headless, no window, no permission prompts. Only when a site needs the

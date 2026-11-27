@@ -19,6 +19,22 @@ from . import __version__
 UA = f"ground-truth-travel/{__version__} (+https://github.com/govinda610/ground-truth-travel)"
 CONFIG_DIR = Path(os.environ.get("GTT_HOME", "~/.config/ground-truth-travel")).expanduser()
 CACHE_DIR = Path(os.environ.get("GTT_CACHE", "~/.cache/ground-truth-travel")).expanduser()
+CONFIG_FILE = CONFIG_DIR / "config.json"
+
+
+def _load_config_env() -> None:
+    """GTT_* settings from ~/.config/ground-truth-travel/config.json, so they apply in every app and shell.
+    Real environment variables win. Only GTT_* keys are read."""
+    try:
+        cfg = json.loads(CONFIG_FILE.read_text())
+    except (OSError, ValueError):
+        return
+    for k, v in (cfg.get("env") or {}).items():
+        if k.startswith("GTT_") and v not in (None, ""):
+            os.environ.setdefault(k, str(v))
+
+
+_load_config_env()
 
 
 class GttError(Exception):
