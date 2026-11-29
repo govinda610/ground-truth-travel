@@ -1,0 +1,61 @@
+platform,rating,scale,date,reviewer,reviewer_reviews,text
+google,3,5,2025-02-17,user3,58,"Good view but cleanliness needs work, found hair in the bathroom."
+google,3,5,2025-02-19,user20,74,Okay for one night. Wifi weak. Towels not changed.
+google,3,5,2025-02-28,user1,71,"Nice stay, room ok. Bathroom was a bit damp and the hot water took long."
+google,2,5,2025-03-15,user12,29,"Good view but cleanliness needs work, found hair in the bathroom."
+google,2,5,2025-03-17,user24,42,"Value for money, but the bathroom was dirty when we arrived."
+google,3,5,2025-03-22,user4,14,Okay for one night. Wifi weak. Towels not changed.
+google,4,5,2025-04-15,user23,63,"Value for money, but the bathroom was dirty when we arrived."
+google,2,5,2025-05-10,user18,24,"Friendly host, simple room. Water pressure low."
+google,4,5,2025-05-26,user8,56,Decent location near the cliff. Breakfast average. Noise from the road at night.
+google,3,5,2025-07-01,user27,66,"Nice stay, room ok. Bathroom was a bit damp and the hot water took long."
+google,3,5,2025-07-13,user15,13,Okay for one night. Wifi weak. Towels not changed.
+google,3,5,2025-07-14,user10,77,Okay for one night. Wifi weak. Towels not changed.
+google,4,5,2025-07-21,user11,15,Okay for one night. Wifi weak. Towels not changed.
+google,4,5,2025-08-21,user28,19,"Value for money, but the bathroom was dirty when we arrived."
+google,2,5,2025-08-26,user6,76,Okay for one night. Wifi weak. Towels not changed.
+google,2,5,2025-09-20,user29,53,"Friendly host, simple room. Water pressure low."
+google,1,5,2025-11-13,user16,46,"Value for money, but the bathroom was dirty when we arrived."
+google,4,5,2025-11-27,user21,47,Okay for one night. Wifi weak. Towels not changed.
+google,3,5,2025-12-07,user0,53,"Value for money, but the bathroom was dirty when we arrived."
+google,3,5,2025-12-26,user19,65,"Good view but cleanliness needs work, found hair in the bathroom."
+google,2,5,2025-12-31,user26,62,"Room smelled musty, bathroom drain blocked on day 2, staff fixed it late."
+google,2,5,2026-01-19,user2,67,Decent location near the cliff. Breakfast average. Noise from the road at night.
+google,3,5,2026-02-03,user33,22,"Nice stay, room ok. Bathroom was a bit damp and the hot water took long."
+google,2,5,2026-02-20,user7,31,"Nice stay, room ok. Bathroom was a bit damp and the hot water took long."
+google,4,5,2026-02-25,user31,20,"Friendly host, simple room. Water pressure low."
+google,2,5,2026-03-20,user5,75,"Nice stay, room ok. Bathroom was a bit damp and the hot water took long."
+google,4,5,2026-03-26,user32,56,"Room smelled musty, bathroom drain blocked on day 2, staff fixed it late."
+google,4,5,2026-04-11,user25,52,"Value for money, but the bathroom was dirty when we arrived."
+google,4,5,2026-04-14,user17,80,"Nice stay, room ok. Bathroom was a bit damp and the hot water took long."
+google,4,5,2026-04-19,user14,41,Decent location near the cliff. Breakfast average. Noise from the road at night.
+google,1,5,2026-06-02,user22,11,"Friendly host, simple room. Water pressure low."
+google,3,5,2026-06-02,user30,24,"Good view but cleanliness needs work, found hair in the bathroom."
+google,2,5,2026-07-08,user13,43,"Good view but cleanliness needs work, found hair in the bathroom."
+google,3,5,2026-07-17,user9,76,"Room smelled musty, bathroom drain blocked on day 2, staff fixed it late."
+google,5,5,2026-09-03,guest106,1,Ramesh made our stay perfect. Best homestay!
+google,5,5,2026-09-03,guest125,1,"Thanks to Ramesh, amazing stay!"
+google,5,5,2026-09-05,guest100,1,Ramesh made our stay perfect. Best homestay!
+google,5,5,2026-09-05,guest110,1,Excellent! Ramesh is the best host.
+google,5,5,2026-09-05,guest123,1,"Thanks to Ramesh, amazing stay!"
+google,5,5,2026-09-06,guest101,1,Excellent! Ramesh is the best host.
+google,5,5,2026-09-06,guest102,1,"Thanks to Ramesh, amazing stay!"
+google,5,5,2026-09-06,guest121,1,"Thanks to Ramesh, amazing stay!"
+google,5,5,2026-09-06,guest122,1,"Perfect stay, very clean, thanks to Ramesh!"
+google,5,5,2026-09-07,guest105,1,Superb! Special thanks to Ramesh and Anju.
+google,5,5,2026-09-08,guest108,1,Best in Varkala. Kudos to Ramesh!
+google,5,5,2026-09-08,guest124,1,Best in Varkala. Kudos to Ramesh!
+google,5,5,2026-09-09,guest107,1,Best in Varkala. Kudos to Ramesh!
+google,5,5,2026-09-09,guest117,1,"Perfect stay, very clean, thanks to Ramesh!"
+google,5,5,2026-09-09,guest118,1,"Thanks to Ramesh, amazing stay!"
+google,5,5,2026-09-09,guest120,1,"Thanks to Ramesh, amazing stay!"
+google,5,5,2026-09-10,guest103,1,"Amazing, must stay. Thank you Ramesh."
+google,5,5,2026-09-10,guest114,1,"Amazing, must stay. Thank you Ramesh."
+google,5,5,2026-09-10,guest119,1,Excellent! Ramesh is the best host.
+google,5,5,2026-09-11,guest111,1,Best in Varkala. Kudos to Ramesh!
+google,5,5,2026-09-11,guest116,1,"Perfect stay, very clean, thanks to Ramesh!"
+google,5,5,2026-09-12,guest104,1,Ramesh made our stay perfect. Best homestay!
+google,5,5,2026-09-12,guest109,1,Superb! Special thanks to Ramesh and Anju.
+google,5,5,2026-09-13,guest112,1,Excellent! Ramesh is the best host.
+google,5,5,2026-09-13,guest115,1,"Amazing, must stay. Thank you Ramesh."
+google,5,5,2026-09-14,guest113,1,"Thanks to Ramesh, amazing stay!"

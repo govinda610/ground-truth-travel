@@ -13,6 +13,7 @@ import argparse
 import concurrent.futures as cf
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -35,9 +36,11 @@ def flags(arm: str) -> list[str]:
     return f
 
 
-def turn(run_dir: Path, model: str, arm: str, text: str, first: bool) -> tuple[str, float]:
+def turn(run_dir: Path, model: str, arm: str, text: str, first: bool, memory: str | None = None) -> tuple[str, float]:
     work, sess = run_dir / "work", run_dir / "session"
     cmd = ["pi", "-p", "--session-dir", str(sess), "--model", model] + flags(arm)
+    if memory:  # stands in for the host's own memory, identically in both arms
+        cmd += ["--append-system-prompt", memory]
     if not first:
         cmd.append("--continue")
     cmd.append(text)
@@ -60,15 +63,19 @@ def run_one(task: dict, arm: str) -> dict:
     (run_dir / "work").mkdir(parents=True, exist_ok=True)
     (run_dir / "session").mkdir(parents=True, exist_ok=True)
     model = MODELS[task["model"]]
+    mem = task.get("memory")
+    root = HERE.parent
+    for f in task.get("files", []):  # planted evidence the user "has in this folder"
+        shutil.copy(root / f, run_dir / "work" / Path(f).name)
     log = {"task": task["id"], "arm": arm, "model": model, "turns": []}
     msgs = [task["prompt"]]
-    out, secs = turn(run_dir, model, arm, task["prompt"], True)
+    out, secs = turn(run_dir, model, arm, task["prompt"], True, mem)
     log["turns"].append({"user": task["prompt"], "assistant": out, "seconds": round(secs)})
     if asks_only(out):
-        out, secs = turn(run_dir, model, arm, NUDGE, False)
+        out, secs = turn(run_dir, model, arm, NUDGE, False, mem)
         log["turns"].append({"user": NUDGE, "assistant": out, "seconds": round(secs), "nudge": True})
     for fu in task["follow_ups"]:
-        out, secs = turn(run_dir, model, arm, fu, False)
+        out, secs = turn(run_dir, model, arm, fu, False, mem)
         log["turns"].append({"user": fu, "assistant": out, "seconds": round(secs)})
     (run_dir / "turns.json").write_text(json.dumps(log, indent=1, ensure_ascii=False))
     transcript(run_dir)

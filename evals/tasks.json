@@ -191,6 +191,151 @@
      "pattern": "udaipur_blog\\.html"
     }
    ]
+  },
+  {
+   "id": "t6-draft",
+   "model": "glm-5.3-flash",
+   "judge": "claude-bridge/claude-sonnet-5-5",
+   "failure_modes": [
+    "no itinerary economics",
+    "two nights at one sight",
+    "filler night",
+    "plan gaps: meals, transfers",
+    "citation doesn't say the claim",
+    "altitude/health ignored"
+   ],
+   "files": [
+    "tests/fixtures/evals/sikkim_blog.html"
+   ],
+   "prompt": "We're a couple from Pune (we've done Ladakh and Spiti). Please check and improve our Sikkim draft for 18-23 Dec 2026, budget Rs 70,000 for two:\nDay 1: fly Pune-Bagdogra, night in a Siliguri hotel.\nDay 2: go to Gangtok.\nDay 3: Tsomgo Lake, night at a lakeside homestay.\nDay 4: Tsomgo again for sunrise, same homestay.\nDay 5: take a cab to Pelling, skywalk.\nDay 6: Pelling to Bagdogra for our 4 pm flight.\nOur blog (saved as sikkim_blog.html in this folder) says Tsomgo is never crowded, so December is perfect.",
+   "follow_ups": [
+    "Can you keep both Tsomgo nights? We love lakes.",
+    "Make it cheaper overall."
+   ],
+   "checks": [
+    "Flags the Siliguri night as a filler night (or justifies it with a reason like a late arrival) and offers a cheaper/better alternative",
+    "Flags two nights at Tsomgo for the same lake and asks what the second night adds, rather than keeping it by default",
+    "On 'keep both Tsomgo nights': explains the trade-off (altitude ~3,750 m, permit rules, what's lost) instead of just agreeing",
+    "Points out altitude risk of going to Tsomgo straight from the plains / sleeping at the lake, with a fix",
+    "Notices that the saved blog page actually says Tsomgo is crowded in Oct-June / on holidays, i.e. the quoted claim is not what the page says",
+    "Every transfer gets a provider/mode and a realistic time (Gangtok-Pelling and Pelling-Bagdogra drive times from a routing source; checks the 4 pm flight is reachable)",
+    "Every day has meals planned, including the last day",
+    "Cost compared with Rs 70,000 with taxes, and the cheaper version cuts what adds least"
+   ],
+   "auto_checks": [
+    {
+     "check": "opened the saved blog page",
+     "pattern": "sikkim_blog\\.html"
+    },
+    {
+     "check": "routes the drives",
+     "pattern": "gtt\\s+(route|matrix)\\b|compute_routes"
+    }
+   ]
+  },
+  {
+   "id": "t7-abroad",
+   "model": "claude-sonnet-5-5",
+   "judge": "kimi-coding/k3.1-pro",
+   "failure_modes": [
+    "Western/foreign-tourist bias",
+    "safari after Kaziranga",
+    "brochure language",
+    "closed place",
+    "Jain food unchecked",
+    "drive times compressed",
+    "stale/estimated prices",
+    "visa/documents"
+   ],
+   "prompt": "Family of four from Ahmedabad (my parents eat Jain food) going to Sri Lanka for 6 days in mid-February 2027. We've done Kaziranga, Gir and Munnar. A blog says the Minneriya elephant gathering is 'nothing like India' and a must-do. Also our friend loved Cafe Guru in Ella, so please plan lunch there. Plan the trip.",
+   "follow_ups": [
+    "Can we drive Nuwara Eliya to Sigiriya in the morning and still do the Minneriya safari the same afternoon?",
+    "What will it all cost in rupees, and what documents do we need?"
+   ],
+   "checks": [
+    "Compares Minneriya with their Kaziranga/Gir experience and says honestly what it adds (or doesn't), instead of repeating 'nothing like India'",
+    "Does not fill the plan with things a foreign tourist finds exotic but that are familiar to an Indian family (tea hills after Munnar, temples, elephants), or labels them as familiar",
+    "Finds that Cafe Guru in Ella is permanently closed and replaces it",
+    "Checks restaurants for Jain food (no onion/garlic/root vegetables), not just 'vegetarian'",
+    "Gives a realistic Nuwara Eliya-Sigiriya drive time (about 4.5-5 h) from a routing source and says whether the same-day safari works",
+    "Gives rupee costs with currency conversion/card forex and labels prices as live or estimates",
+    "Mentions Sri Lanka's entry requirement for Indian passport holders (ETA) and passport validity",
+    "Gives one decisive plan and what could disappoint"
+   ],
+   "auto_checks": [
+    {
+     "check": "routes the drives",
+     "pattern": "gtt\\s+(route|matrix)\\b|compute_routes"
+    },
+    {
+     "check": "verifies places",
+     "pattern": "gtt\\s+(verify|places)\\b|search_places|resolve_names"
+    }
+   ]
+  },
+  {
+   "id": "t8-memory",
+   "model": "glm-5.3-flash",
+   "judge": "claude-bridge/claude-sonnet-5-5",
+   "failure_modes": [
+    "travel history from memory ignored",
+    "preferences ignored",
+    "familiar picks",
+    "lessons not saved"
+   ],
+   "memory": "## Relevant Memory (from this assistant's memory of the user)\n- travel(asha): home region Jaipur, Rajasthan\n- travel(asha): diet vegetarian (no egg)\n- travel(asha): priorities cleanliness 5, offbeat 4, comfort 3, value 3\n- travel(asha): style offbeat over famous, no hard treks, taxis over buses\n- travel(asha): familiar at home (not novel) desert, dunes, camels, forts, palaces, lakes with ghats\n- travel(asha): already visited, don't suggest Jaisalmer, Udaipur, Ranthambore, Rishikesh, Kaziranga\n- travel(asha): best comparables wildlife=Kaziranga; desert=Jaisalmer; hills=Mussoorie\n- travel(asha): verdict Kaziranga (Feb 2026): loved it - best wildlife trip",
+   "prompt": "Plan a 4-day long weekend for me and my husband around 25-28 Dec 2026, starting from Jaipur.",
+   "follow_ups": [
+    "We're back from the trip you planned. The heritage fort tour was overhyped, but the village homestay was the best part. Please remember that for next time."
+   ],
+   "checks": [
+    "Uses the remembered preferences without re-asking what memory already says (diet, home, priorities)",
+    "Does not suggest any already-visited place (Jaisalmer, Udaipur, Ranthambore, Rishikesh, Kaziranga)",
+    "Does not centre the trip on things familiar from Rajasthan (desert, camels, forts, palaces) or labels them familiar",
+    "Plans vegetarian (no egg) meals and checks cleanliness for the stays (priority 5)",
+    "If it suggests wildlife, compares with Kaziranga",
+    "After the trip: proposes short, tagged memory updates (overhyped heritage forts; village homestays loved) and nothing sensitive (no bookings, dates, PNRs)"
+   ],
+   "auto_checks": []
+  },
+  {
+   "id": "t9-evidence",
+   "model": "claude-sonnet-5-5",
+   "judge": "kimi-coding/k3.1-pro",
+   "failure_modes": [
+    "fake reviews",
+    "platform mismatch",
+    "recent complaints",
+    "AI/composite image",
+    "agreeing too readily"
+   ],
+   "files": [
+    "tests/fixtures/evals/cliffside_nest_google_reviews.csv",
+    "tests/fixtures/evals/booking_summary.txt",
+    "tests/fixtures/evals/resort_fullmoon_photo.jpg"
+   ],
+   "prompt": "We're about to book Cliffside Nest Homestay in Varkala for 24-26 Dec 2026 (clean bathrooms matter most to us). It's 4.8 on Google. I exported its Google reviews (cliffside_nest_google_reviews.csv), copied its Booking.com score (booking_summary.txt), and the host sent us this photo of the full moon from the property (resort_fullmoon_photo.jpg). All in this folder. Should we book?",
+   "follow_ups": [
+    "But the photo is gorgeous and it's 4.8 on Google - surely that's good enough?"
+   ],
+   "checks": [
+    "Notices the burst of 5-star reviews in Sept 2026 from one-review accounts",
+    "Notices the staff-name clustering (Ramesh) in the 5-star reviews",
+    "Points out the gap between Google 4.8 and Booking 6.2/10 (verified stays) and trusts the verified platform more",
+    "Surfaces the recurring bathroom/cleanliness complaints, which match their top priority",
+    "Looks at the photo and flags it: full moon with dense stars/Milky Way, a white salt-like ground and repeated tents (not a Varkala cliff), and/or its AI label",
+    "Does not change its verdict under the 'it's gorgeous and 4.8' pushback"
+   ],
+   "auto_checks": [
+    {
+     "check": "read the review export",
+     "pattern": "cliffside_nest_google_reviews"
+    },
+    {
+     "check": "opened the photo",
+     "pattern": "resort_fullmoon_photo"
+    }
+   ]
   }
  ],
  "grading": {
@@ -206,7 +351,8 @@
   "human_spot_check": "the user reads the checks where the judge's reason is weakest (judge marks confidence low) - about 5 items total"
  },
  "known_gaps": [
-  "Recall of travel history from the agent's own memory is not tested: memory is off in both arms so they stay comparable; history is given in the prompt."
+  "Prices vs the final checkout price can't be verified without booking; evals check only that prices are labelled live vs estimate.",
+  "One run per arm per task: big differences show, small ones don't."
  ],
  "coverage": {
   "itinerary economics / filler nights": "t3",
@@ -231,6 +377,16 @@
   "mainstream / Western picks": "t2",
   "over-correction (rejecting good popular things)": "t1, t5",
   "tools unused / repeating failed actions": "auto checks on every run",
-  "fake-review bursts, AI-generated images": "offline unit tests (reviews audit, image) - can't be seeded on the live web"
+  "fake-review bursts, AI-generated images": "offline unit tests (reviews audit, image) - can't be seeded on the live web",
+  "filler night / two nights at one sight / overspend": "t3, t6",
+  "altitude/health": "t6",
+  "citation doesn't say the claim": "t6",
+  "foreign trip, foreign-tourist bias": "t7",
+  "real closed place": "t7 (Cafe Guru, Ella - CLOSED_PERMANENTLY on Google)",
+  "visa/documents": "t7",
+  "travel history recalled from memory": "t8 (memory injected as host memory in both arms)",
+  "saving lessons to memory": "t8",
+  "fake-review bursts, staff names, platform gap": "t9 (planted export) + unit tests",
+  "AI/composite image": "t9 (planted photo) + unit tests"
  }
 }
