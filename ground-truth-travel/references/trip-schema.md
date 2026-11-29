@@ -3,6 +3,10 @@
 One file per trip, kept in the user's trip folder (not in this skill, not in memory). Example:
 `templates/trip.template.json`. Unknown fields are ignored, so add notes freely.
 
+Stays and experiences may carry `"downside"` (shown as "Could disappoint" in the picker) and `"photos"`:
+`[{"src": "path or URL", "kind": "visitor|licensed|brochure", "caption": "...", "credit": "author, licence",
+"date": "2025-10", "source": "page URL", "seen_by_agent": true, "ai_or_composite": false}]`.
+
 ```jsonc
 {
   "schema": "gtt.trip/1",

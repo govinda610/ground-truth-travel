@@ -74,7 +74,7 @@ def _embed(photo: dict, base: Path) -> dict | None:
         return {"excluded": True, "src": src, "why": "; ".join(ai)}
     return {"data": f"data:{mime};base64,{base64.b64encode(raw).decode()}", "kind": photo.get("kind", "unknown"),
             "source": photo.get("source") or (src if src.startswith("http") else ""), "date": photo.get("date"),
-            "seen_by_agent": bool(photo.get("seen_by_agent"))}
+            "caption": photo.get("caption"), "credit": photo.get("credit"), "seen_by_agent": bool(photo.get("seen_by_agent"))}
 
 
 def _route(trip: dict) -> dict:
@@ -87,8 +87,11 @@ def _route(trip: dict) -> dict:
         for it in day.get("items", []):
             if it.get("lat") and it.get("lon"):
                 stops.append({"date": day.get("date"), "name": it.get("name") or it.get("to") or it.get("place"),
-                              "lat": it["lat"], "lon": it["lon"], "kind": it.get("type")})
-    stops.sort(key=lambda x: (x["date"] or "", 0 if x["kind"] == "transfer" else 1))
+                              "lat": it["lat"], "lon": it["lon"], "kind": it.get("type"), "start": it.get("start")})
+    # within a day: transfers, then morning items, then the night's stay, then the rest
+    for x in stops:
+        x["order"] = 0 if x["kind"] == "transfer" else 2 if x["kind"] == "stay" else 1 if (x.get("start") or "99") < "14:00" else 3
+    stops.sort(key=lambda x: (x["date"] or "", x.pop("order")))
     dedup = []
     for st in stops:
         if not dedup or (round(dedup[-1]["lat"], 3), round(dedup[-1]["lon"], 3)) != (round(st["lat"], 3), round(st["lon"], 3)):
@@ -120,6 +123,8 @@ def build(trip_path: str, out: str | None = None, photos: dict | None = None) ->
         excluded += [{"option": o["name"], **x} for x in pics if x and x.get("excluded")]
         o["photos"] = [x for x in pics if x and not x.get("excluded")][:4]
         o["meta"] = {k: v for k, v in o["meta"].items() if k != "photos"}
+        o["claims"] = [{"grade": c.get("grade"), "text": c.get("text")} for c in trip.get("claims", [])
+                       if o["id"] in (c.get("supports") or [])]
     page = TEMPLATE.read_text().replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False)).replace(
         "__TITLE__", html.escape(data["name"]))
     out = out or str(Path(trip_path).with_suffix(".picker.html"))

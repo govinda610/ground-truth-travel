@@ -3,152 +3,310 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITLE__ · trip picker</title>
+<title>__TITLE__ · pick together</title>
 <style>
-  :root { --ink:#1c1c1e; --muted:#6b6b70; --line:#e3e3e6; --bg:#fafafa; --card:#fff; --pick:#1f7a4d; --maybe:#b7791f; --veto:#b3261e; --agree:#e6f4ec; --split:#fdf3e0; }
+  :root { --ink:#141414; --muted:#5d5d5a; --line:#1e1e1e; --soft:#e4e2db; --bg:#f3f2ee; --card:#fff; --night:#17181b;
+    --sun:#ffc928; --love:#1d7a4c; --maybe:#b7791f; --veto:#b3261e;
+    --display:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",Impact,sans-serif;
+    --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
   * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
-  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 14px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; flex:1 1 200px; }
-  .who { display:flex; gap:6px; }
-  .who button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; }
-  .who button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
-  .totals { font-size:14px; color:var(--muted); }
-  main { padding:12px; display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); align-items:start; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; display:grid; gap:8px; align-content:start; }
-  .card.vetoed { opacity:.55; } .card.agreed { background:var(--agree); } .card.split { background:var(--split); }
-  .card h2 { margin:0; font-size:17px; }
-  .sub { color:var(--muted); font-size:14px; }
-  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .vote { display:flex; gap:6px; }
-  .vote button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
-  .vote button[data-v="pick"][aria-pressed="true"] { background:var(--pick); color:#fff; border-color:var(--pick); }
-  .vote button[data-v="maybe"][aria-pressed="true"] { background:var(--maybe); color:#fff; border-color:var(--maybe); }
-  .vote button[data-v="veto"][aria-pressed="true"] { background:var(--veto); color:#fff; border-color:var(--veto); }
-  .status { font-size:13px; padding:3px 8px; border-radius:999px; background:#eee; }
-  .status.agreed { background:var(--pick); color:#fff; } .status.split { background:var(--maybe); color:#fff; } .status.vetoed { background:var(--veto); color:#fff; }
-  textarea { width:100%; min-height:38px; font:inherit; border:1px solid var(--line); border-radius:8px; padding:6px; }
-  .comments { font-size:14px; } .comments div { border-left:3px solid var(--line); padding:2px 8px; margin:3px 0; }
-  .hidden { display:none; }
-  .note { font-size:13px; color:var(--muted); }
-  details { font-size:14px; } summary { cursor:pointer; color:var(--muted); }
-  .export { border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 12px; font-size:14px; cursor:pointer; }
-  .photos { display:flex; gap:6px; overflow-x:auto; scroll-snap-type:x mandatory; }
-  .photos figure { margin:0; flex:0 0 85%; scroll-snap-align:start; position:relative; }
-  .photos img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; display:block; }
-  .photos figcaption { font-size:12px; color:var(--muted); margin-top:2px; }
-  .tag { position:absolute; top:6px; left:6px; font-size:11px; padding:2px 6px; border-radius:6px; background:rgba(0,0,0,.65); color:#fff; }
-  .tag.brochure { background:var(--maybe); } .tag.visitor { background:var(--pick); }
-  #route { padding:12px; background:var(--card); border-bottom:1px solid var(--line); }
-  #route .map { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
-  #route svg { width:100%; max-width:420px; height:auto; display:block; background:#f2f2f4; border-radius:10px; }
-  #route ol { margin:0; padding-left:22px; font-size:14px; } #route li { margin:2px 0; } #route li span { color:var(--muted); }
-  #route a { font-size:14px; }
+  body { margin:0; font:15px/1.45 var(--body); color:var(--ink); background:var(--bg); }
+  button { font:inherit; cursor:pointer; }
+  .stripe { height:6px; background:linear-gradient(90deg,#1d5c3d 0 20%,#d0631a 20% 40%,#2b3f8f 40% 60%,#c69a12 60% 80%,#8a2030 80%); }
+  header { background:var(--night); color:#f4f2ea; padding:22px 32px 18px; }
+  .display { font-family:var(--display); font-weight:800; text-transform:uppercase; letter-spacing:.01em; line-height:.95; }
+  header h1 { margin:0; font-size:44px; color:var(--sun); }
+  header p { margin:8px 0 0; color:#cfcdc4; max-width:900px; }
+  .people { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+  .person { display:flex; gap:10px; align-items:center; background:transparent; color:#f4f2ea; border:1.5px solid #4a4a48; border-radius:999px; padding:7px 14px; }
+  .person b { font-family:var(--display); font-size:19px; color:var(--sun); text-transform:uppercase; }
+  .person[aria-pressed="true"] { background:#f4f2ea; color:var(--ink); border-color:#f4f2ea; }
+  .person[aria-pressed="true"] b { color:var(--ink); }
+  .person small { font-size:13px; opacity:.85; }
+  .pill { border:1.5px solid #f4f2ea; color:#f4f2ea; background:transparent; border-radius:999px; padding:7px 16px; font-weight:600; }
+  .pill.solid { background:var(--sun); border-color:var(--sun); color:var(--ink); }
+  .spacer { flex:1; }
+  .bar { background:#fbfaf7; border-bottom:2px solid var(--line); padding:14px 32px; display:flex; gap:22px; flex-wrap:wrap; align-items:center; }
+  .stat { display:grid; gap:2px; }
+  .stat span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .stat b { font-family:var(--display); font-size:24px; }
+  .meter { width:180px; height:8px; background:var(--soft); border-radius:4px; overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--love); }
+  .meter.over i { background:var(--veto); }
+  .stat .badge { color:#fff; font-family:var(--body); font-size:13px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:6px; font-weight:700; font-size:13px; color:#fff; background:var(--love); }
+  .badge.invalid { background:var(--maybe); } .badge.infeasible { background:var(--veto); }
+  .filters { display:flex; border:2px solid var(--line); border-radius:10px; overflow:hidden; }
+  .filters button { border:0; background:#fff; padding:8px 14px; font-weight:600; }
+  .filters button + button { border-left:2px solid var(--line); }
+  .filters button[aria-pressed="true"] { background:var(--night); color:var(--sun); }
+  section.block { padding:26px 32px 8px; }
+  .block h2 { font-size:46px; margin:0 0 4px; }
+  .block .lede { margin:0 0 18px; color:var(--muted); max-width:760px; }
+  .grid { display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); align-items:start; }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.vetoed { opacity:.5; filter:grayscale(.7); }
+  .card.hidden, .hidden { display:none; }
+  .shots { position:relative; aspect-ratio:4/3; background:#2a2a2a; }
+  .track { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .track::-webkit-scrollbar { display:none; }
+  .track figure { margin:0; flex:0 0 100%; height:100%; scroll-snap-align:start; position:relative; }
+  .track img { width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in; }
+  .track figcaption { position:absolute; inset:auto 0 0 0; padding:34px 12px 18px; font-size:12.5px; line-height:1.35; color:#fff;
+    background:linear-gradient(transparent,rgba(0,0,0,.78)); }
+  .track figcaption em { font-style:normal; color:var(--sun); }
+  .kind { position:absolute; top:10px; left:10px; z-index:2; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    padding:3px 8px; border-radius:6px; background:rgba(0,0,0,.66); color:#fff; }
+  .kind.visitor { background:var(--love); } .kind.brochure { background:var(--maybe); }
+  .count { position:absolute; top:10px; right:10px; z-index:2; font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(0,0,0,.66); color:#fff; }
+  .arrow { position:absolute; top:42%; z-index:2; width:38px; height:38px; border-radius:50%; border:2px solid var(--line); background:#fff; font-size:20px; line-height:1; }
+  .arrow.prev { left:10px; } .arrow.next { right:10px; }
+  .dots { position:absolute; bottom:6px; left:0; right:0; z-index:2; display:flex; gap:5px; justify-content:center; }
+  .dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.5); } .dots i.on { background:#fff; width:16px; border-radius:3px; }
+  .noshot { display:grid; place-items:center; height:100%; color:#bbb; font-size:13px; padding:20px; text-align:center; }
+  .band { padding:12px 16px 14px; color:#fff; position:relative; }
+  .band .tag { display:inline-block; background:var(--sun); color:var(--ink); font-weight:800; font-size:12px; padding:3px 8px; border-radius:5px; text-transform:uppercase; letter-spacing:.04em; }
+  .band h3 { margin:8px 0 2px; font-size:30px; color:#fff; }
+  .band .sub { font-size:13.5px; opacity:.92; }
+  .band .price { margin-top:8px; display:flex; align-items:baseline; gap:8px; }
+  .band .price b { font-family:var(--display); font-size:26px; }
+  .band .price span { font-size:12px; opacity:.85; }
+  .body { padding:14px 16px 16px; display:grid; gap:12px; }
+  .why { margin:0; }
+  .claims { display:grid; gap:6px; margin:0; padding:0; list-style:none; font-size:13.5px; }
+  .claims li { display:flex; gap:8px; align-items:flex-start; }
+  .grade { flex:0 0 auto; width:22px; height:22px; border-radius:5px; display:grid; place-items:center; font-weight:800; font-size:12.5px; color:#fff; background:var(--love); }
+  .grade.B { background:#2b6cb0; } .grade.C { background:var(--maybe); } .grade.D { background:var(--veto); }
+  .watch { font-size:13.5px; background:#fff6e0; border-left:4px solid var(--maybe); padding:6px 10px; border-radius:4px; }
+  .votes { display:flex; gap:6px; flex-wrap:wrap; font-size:13px; }
+  .votes span { border:1.5px solid var(--soft); border-radius:999px; padding:2px 10px; }
+  .votes span.pick { border-color:var(--love); color:var(--love); font-weight:700; }
+  .votes span.maybe { border-color:var(--maybe); color:var(--maybe); font-weight:700; }
+  .votes span.veto { border-color:var(--veto); color:var(--veto); font-weight:700; }
+  .votes .status:empty { display:none; }
+  .status { margin-left:auto; border:0 !important; font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .status.agreed { color:var(--love); } .status.vetoed { color:var(--veto); } .status.split { color:var(--maybe); }
+  .vote { display:grid; grid-template-columns:repeat(3,1fr); border:2px solid var(--line); border-radius:10px; overflow:hidden; }
+  .vote button { border:0; background:#fff; padding:9px 4px; font-weight:700; }
+  .vote button + button { border-left:2px solid var(--line); }
+  .vote button[data-v="pick"][aria-pressed="true"] { background:var(--love); color:#fff; }
+  .vote button[data-v="maybe"][aria-pressed="true"] { background:var(--maybe); color:#fff; }
+  .vote button[data-v="veto"][aria-pressed="true"] { background:var(--veto); color:#fff; }
+  .comment { display:flex; gap:6px; }
+  .comment input { flex:1; font:inherit; font-size:14px; border:1.5px solid var(--soft); border-radius:8px; padding:7px 10px; }
+  .comments { font-size:13.5px; display:grid; gap:4px; }
+  .comments div { border-left:3px solid var(--soft); padding:1px 8px; }
+  .route { display:grid; gap:20px; grid-template-columns:minmax(280px,520px) 1fr; align-items:start; }
+  .route .map { background:#fff; border:2px solid var(--line); border-radius:14px; padding:10px; }
+  .route svg { width:100%; height:auto; display:block; }
+  .route ol { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
+  .route li { display:flex; gap:12px; align-items:center; background:#fff; border:2px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .route li b { font-family:var(--display); font-size:22px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--night); color:var(--sun); flex:0 0 auto; }
+  .route li.stay b { background:var(--love); color:#fff; }
+  .route li small { color:var(--muted); display:block; }
+  .route a { display:inline-block; margin-top:12px; font-weight:700; color:var(--ink); }
+  footer { padding:24px 32px 40px; color:var(--muted); font-size:13px; }
+  dialog { border:0; padding:0; background:transparent; max-width:92vw; }
+  dialog::backdrop { background:rgba(0,0,0,.85); }
+  dialog img { max-width:92vw; max-height:84vh; display:block; border-radius:8px; }
+  dialog p { color:#eee; font-size:13px; margin:8px 0 0; }
+  @media (max-width:760px) { header, .bar, section.block { padding-left:16px; padding-right:16px; } header h1 { font-size:34px; } .route { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
+<div class="stripe"></div>
 <header>
-  <h1 id="title"></h1>
-  <div class="who" id="who" aria-label="who is voting"></div>
-  <div class="totals" id="totals"></div>
-  <button class="export" id="export">Export choices</button>
+  <h1 class="display" id="title"></h1>
+  <p id="lede"></p>
+  <div class="people">
+    <div id="who" style="display:contents"></div>
+    <span class="pill" id="both"></span>
+    <span class="spacer"></span>
+    <button class="pill solid" id="export">Export choices</button>
+  </div>
 </header>
-<section id="route" class="hidden" aria-label="route"></section>
-<main id="grid"></main>
+<div class="bar" id="bar"></div>
+<section class="block">
+  <h2 class="display">Pick together</h2>
+  <p class="lede">Choose who you are above, then vote on every card. A No from anyone takes a card out. Totals follow the cards you both keep.</p>
+  <div class="grid" id="grid"></div>
+</section>
+<section class="block hidden" id="route" aria-label="route">
+  <h2 class="display">The route</h2>
+  <p class="lede">Stops in day order. Drive times in the plan come from routing, not guesses.</p>
+  <div class="route"><div class="map" id="map"></div><div><ol id="stops"></ol><a id="maplink" class="hidden" target="_blank" rel="noopener">Open the route in Google Maps →</a></div></div>
+</section>
+<footer id="foot"></footer>
+<dialog id="zoom"><img alt=""><p></p></dialog>
 <script>
 const DATA = /*__DATA__*/null;
 const KEY = "gtt-picker:" + (DATA.name || "trip");
 let state = JSON.parse(localStorage.getItem(KEY) || "null") || { votes: {}, comments: {}, who: DATA.travellers[0] };
-const fmt = n => (DATA.currency || "") + " " + Number(n || 0).toLocaleString("en-IN");
+let filter = "all";
+const BANDS = ["#1d5c3d", "#c2561a", "#2b3f8f", "#7a1f2b", "#5b4a12"];
+const LABEL = { pick: "Love", maybe: "Maybe", veto: "No" };
+const money = n => new Intl.NumberFormat("en-IN", { style: "currency", currency: DATA.currency || "INR", maximumFractionDigits: 0 }).format(n || 0);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const nice = d => d ? new Date(d + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "";
 
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
 function statusOf(id) {
-  const by = state.votes[id] || {}; const names = DATA.travellers;
+  const by = state.votes[id] || {}, names = DATA.travellers;
   if (names.some(n => by[n] === "veto")) return "vetoed";
-  if (names.length > 1 && names.every(n => by[n] === "pick")) return "agreed";
-  if (names.some(n => by[n] === "pick") && names.some(n => !by[n])) return "pending";
-  if (names.some(n => by[n] === "pick") && names.some(n => by[n] === "maybe")) return "split";
-  if (names.length === 1 && by[names[0]] === "pick") return "agreed";
+  if (names.every(n => by[n] === "pick")) return "agreed";
+  if (names.every(n => by[n])) return "split";
   return "pending";
 }
-function render() {
+const kept = () => DATA.options.filter(o => ["agreed", "split"].includes(statusOf(o.id)));
+
+function header() {
   document.getElementById("title").textContent = DATA.name;
+  const nights = DATA.options.filter(o => o.kind === "stay").reduce((a, o) => a + (o.meta.nights || 1), 0);
+  const days = (DATA.days || []).map(d => d.date).filter(Boolean).sort();
+  document.getElementById("lede").textContent = [DATA.travellers.join(" & "),
+    days.length ? `${nice(days[0])} – ${nice(days[days.length - 1])}` : "", nights ? `${nights} nights` : "",
+    `${DATA.options.length} options to vote on`, "Nothing booked"].filter(Boolean).join(" · ");
   const who = document.getElementById("who"); who.innerHTML = "";
   for (const n of DATA.travellers) {
-    const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", n === state.who);
-    b.onclick = () => { state.who = n; save(); render(); }; who.appendChild(b);
+    const c = { pick: 0, maybe: 0, veto: 0 };
+    for (const o of DATA.options) { const v = (state.votes[o.id] || {})[n]; if (v) c[v]++; }
+    const b = el("button", "person"); b.setAttribute("aria-pressed", n === state.who); b.title = "Vote as " + n;
+    b.append(el("b", "", n), el("small", "", `♥ ${c.pick}  ~ ${c.maybe}  ⊘ ${c.veto}`));
+    b.onclick = () => { state.who = n; save(); renderAll(); }; who.appendChild(b);
   }
-  const grid = document.getElementById("grid"); grid.innerHTML = "";
-  for (const o of DATA.options) {
-    const st = statusOf(o.id);
-    const card = document.createElement("section"); card.className = "card " + st; card.dataset.id = o.id;
-    const h = document.createElement("h2"); h.textContent = o.name; card.appendChild(h);
-    const sub = document.createElement("div"); sub.className = "sub";
-    sub.textContent = [o.sub, o.price ? fmt(o.price) : ""].filter(Boolean).join(" · "); card.appendChild(sub);
-    if (o.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = o.note; card.appendChild(n); }
-    if ((o.photos || []).length) {
-      const strip = document.createElement("div"); strip.className = "photos";
-      for (const ph of o.photos) {
-        const f = document.createElement("figure"); const img = document.createElement("img");
-        img.src = ph.data; img.alt = o.name + (ph.kind ? " (" + ph.kind + " photo)" : ""); img.loading = "lazy"; f.appendChild(img);
-        const t = document.createElement("span"); t.className = "tag " + (ph.kind || ""); t.textContent = ph.kind === "visitor" ? "visitor photo" : ph.kind === "brochure" ? "brochure" : "unverified"; f.appendChild(t);
-        const cap = document.createElement("figcaption"); cap.textContent = [ph.source && ("source: " + ph.source.replace(/^https?:\/\//, "").slice(0, 40)), ph.date].filter(Boolean).join(" · "); f.appendChild(cap);
-        strip.appendChild(f);
-      }
-      card.appendChild(strip);
-    }
-    const row = document.createElement("div"); row.className = "row";
-    const vote = document.createElement("div"); vote.className = "vote"; vote.setAttribute("aria-label", "your vote");
-    for (const [v, label] of [["pick", "Pick"], ["maybe", "Maybe"], ["veto", "Veto"]]) {
-      const b = document.createElement("button"); b.dataset.v = v; b.textContent = label;
-      b.setAttribute("aria-pressed", (state.votes[o.id] || {})[state.who] === v);
-      b.onclick = () => { const by = state.votes[o.id] = state.votes[o.id] || {}; by[state.who] = by[state.who] === v ? undefined : v; save(); render(); };
-      vote.appendChild(b);
-    }
-    row.appendChild(vote);
-    const s = document.createElement("span"); s.className = "status " + st; s.textContent = st; row.appendChild(s);
-    card.appendChild(row);
-    const ta = document.createElement("textarea"); ta.placeholder = "Comment as " + state.who + "…"; ta.value = "";
-    ta.onchange = () => { const list = state.comments[o.id] = state.comments[o.id] || []; if (ta.value.trim()) { list.push({ who: state.who, text: ta.value.trim() }); save(); render(); } };
-    card.appendChild(ta);
-    const cs = (state.comments[o.id] || []); if (cs.length) {
-      const c = document.createElement("div"); c.className = "comments";
-      for (const x of cs) { const d = document.createElement("div"); d.textContent = `${x.who}: ${x.text}`; c.appendChild(d); }
-      card.appendChild(c);
-    }
-    grid.appendChild(card);
+  const both = DATA.options.filter(o => statusOf(o.id) === "agreed").length;
+  document.getElementById("both").textContent = (DATA.travellers.length > 1 ? "Both love " : "Loved ") + both;
+
+  const bar = document.getElementById("bar"); bar.innerHTML = "";
+  const stat = (label, value, extra) => { const s = el("div", "stat"); s.append(el("span", "", label)); const b = el("b"); if (value instanceof Node) b.append(value); else b.textContent = value; s.append(b); if (extra) s.append(extra); bar.append(s); };
+  const v = DATA.verdict || "?"; stat("Plan check", el("span", "badge " + v, v === "valid" ? "Passes" : v));
+  const k = kept(), total = k.reduce((a, o) => a + (o.price || 0), 0);
+  let meter = null;
+  if (DATA.budget) { meter = el("div", "meter" + (total > DATA.budget ? " over" : "")); const i = el("i"); i.style.width = Math.min(100, 100 * total / DATA.budget) + "%"; meter.append(i); }
+  stat("Kept so far" + (DATA.budget ? ` of ${money(DATA.budget)}` : ""), money(total), meter);
+  if (DATA.landed_total) stat("Whole plan, landed", money(DATA.landed_total));
+  stat("Cards kept", `${k.length} / ${DATA.options.length}`);
+  bar.append(el("span", "spacer"));
+  const f = el("div", "filters");
+  for (const [key, label] of [["all", "All"], ["stay", "Stays"], ["experience", "Experiences"], ["todo", "Your turn"]]) {
+    const b = el("button", "", label); b.setAttribute("aria-pressed", filter === key);
+    b.onclick = () => { filter = key; renderAll(); }; f.append(b);
   }
-  const agreed = DATA.options.filter(o => statusOf(o.id) === "agreed" || statusOf(o.id) === "split");
-  const total = agreed.reduce((a, o) => a + (o.price || 0), 0);
-  const newExp = agreed.filter(o => o.kind === "experience").length;
-  document.getElementById("totals").textContent =
-    `${agreed.length} of ${DATA.options.length} kept · ${fmt(total)}${DATA.budget ? " of " + fmt(DATA.budget) : ""} · ${newExp} experiences · plan check: ${DATA.verdict || "?"}`;
+  bar.append(f);
 }
+
+function carousel(o) {
+  const box = el("div", "shots");
+  const pics = o.photos || [];
+  if (!pics.length) { box.append(el("div", "noshot", "No photo we could trust yet. Brochure shots and AI images are never shown here.")); return box; }
+  const first = pics[0];
+  const kind = el("span", "kind " + (first.kind || ""), { visitor: "Visitor photo", brochure: "Brochure", licensed: "Licensed photo" }[first.kind] || "Unverified");
+  const track = el("div", "track");
+  pics.forEach(ph => {
+    const f = el("figure"), img = el("img");
+    img.src = ph.data; img.loading = "lazy"; img.alt = ph.caption || o.name;
+    img.onclick = () => { const d = document.getElementById("zoom"); d.querySelector("img").src = ph.data; d.querySelector("p").textContent = [ph.caption, ph.credit, ph.date].filter(Boolean).join(" · "); d.showModal(); };
+    const cap = el("figcaption", "", ph.caption || "");
+    const meta = [ph.date, ph.credit].filter(Boolean).join(" · ");
+    if (meta) { cap.append(ph.caption ? " · " : "", el("em", "", meta)); }
+    f.append(img, cap); track.append(f);
+  });
+  box.append(kind, track);
+  if (pics.length > 1) {
+    const count = el("span", "count", `1 / ${pics.length}`), dots = el("div", "dots");
+    pics.forEach((_, i) => dots.append(el("i", i ? "" : "on")));
+    const go = d => track.scrollBy({ left: d * track.clientWidth, behavior: "smooth" });
+    const prev = el("button", "arrow prev", "‹"), next = el("button", "arrow next", "›");
+    prev.setAttribute("aria-label", "previous photo"); next.setAttribute("aria-label", "next photo");
+    prev.onclick = () => go(-1); next.onclick = () => go(1);
+    track.onscroll = () => { const i = Math.round(track.scrollLeft / track.clientWidth); count.textContent = `${i + 1} / ${pics.length}`;
+      kind.textContent = { visitor: "Visitor photo", brochure: "Brochure", licensed: "Licensed photo" }[pics[i].kind] || "Unverified"; kind.className = "kind " + (pics[i].kind || "");
+      [...dots.children].forEach((d, j) => d.className = j === i ? "on" : ""); };
+    box.append(count, prev, next, dots);
+  }
+  return box;
+}
+
+function card(o, i) {
+  const st = statusOf(o.id), mine = (state.votes[o.id] || {})[state.who];
+  const c = el("article", "card " + st);
+  if ((filter === "stay" || filter === "experience") && o.kind !== filter) c.classList.add("hidden");
+  if (filter === "todo" && mine) c.classList.add("hidden");
+  c.append(carousel(o));
+  const band = el("div", "band"); band.style.background = BANDS[i % BANDS.length];
+  band.append(el("span", "tag", o.kind === "stay" ? `Stay · ${o.meta.nights || 1} night${(o.meta.nights || 1) > 1 ? "s" : ""}` : "Experience · " + nice(o.date)));
+  band.append(el("h3", "display", o.name));
+  band.append(el("div", "sub", o.kind === "stay" ? `Check in ${nice(o.date)}` : [o.meta.start && "Starts " + o.meta.start, o.meta.hours && o.meta.hours + " h"].filter(Boolean).join(" · ")));
+  if (o.price) { const p = el("div", "price"); p.append(el("b", "", money(o.price)), el("span", "", o.kind === "stay" ? "for the stay" : "for both")); band.append(p); }
+  c.append(band);
+  const body = el("div", "body");
+  if (o.note) body.append(el("p", "why", o.note));
+  if ((o.claims || []).length) {
+    const ul = el("ul", "claims");
+    for (const cl of o.claims) { const li = el("li"); li.append(el("span", "grade " + (cl.grade || "D"), cl.grade || "?"), el("span", "", cl.text)); ul.append(li); }
+    body.append(ul);
+  }
+  const watch = o.meta.downside || o.meta.note;
+  if (watch) body.append(el("div", "watch", "Could disappoint: " + watch));
+  const votes = el("div", "votes");
+  for (const n of DATA.travellers) { const v = (state.votes[o.id] || {})[n]; votes.append(el("span", v || "", `${n}: ${v ? LABEL[v] : "not yet"}`)); }
+  votes.append(el("span", "status " + st, { agreed: DATA.travellers.length > 1 ? "Both love" : "Loved", vetoed: "Out", split: "Kept, not unanimous", pending: "" }[st]));
+  body.append(votes);
+  const vote = el("div", "vote"); vote.setAttribute("aria-label", "vote as " + state.who);
+  for (const v of ["pick", "maybe", "veto"]) {
+    const b = el("button", "", { pick: "♥ Love", maybe: "~ Maybe", veto: "⊘ No" }[v]); b.dataset.v = v; b.setAttribute("aria-pressed", mine === v);
+    b.onclick = () => { const by = state.votes[o.id] = state.votes[o.id] || {}; by[state.who] = by[state.who] === v ? undefined : v; save(); renderAll(); };
+    vote.append(b);
+  }
+  body.append(vote);
+  const cs = state.comments[o.id] || [];
+  if (cs.length) { const box = el("div", "comments"); cs.forEach(x => box.append(el("div", "", `${x.who}: ${x.text}`))); body.append(box); }
+  const form = el("form", "comment"), inp = el("input"); inp.placeholder = `Note from ${state.who}…`;
+  form.append(inp); form.onsubmit = e => { e.preventDefault(); if (!inp.value.trim()) return; (state.comments[o.id] = cs).push({ who: state.who, text: inp.value.trim() }); save(); renderAll(); };
+  body.append(form);
+  c.append(body);
+  return c;
+}
+
+function renderAll() {
+  header();
+  const grid = document.getElementById("grid"); grid.innerHTML = "";
+  DATA.options.forEach((o, i) => grid.append(card(o, i)));
+  document.getElementById("foot").textContent = "Built by ground-truth-travel. Prices as fetched, confirm at checkout. Photos: only ones the planner looked at; AI-generated or composite images are left out. Votes stay in this browser until you export them.";
+}
+
+function drawRoute() {
+  const r = DATA.route || {}, st = r.stops || []; if (st.length < 2) return;
+  document.getElementById("route").classList.remove("hidden");
+  const lats = st.map(s => s.lat), lons = st.map(s => s.lon);
+  const [minLa, maxLa, minLo, maxLo] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
+  const W = 520, H = 340, pad = 34, k = Math.cos((minLa + maxLa) / 2 * Math.PI / 180);
+  const sc = Math.min((W - 2 * pad) / Math.max((maxLo - minLo) * k, 1e-6), (H - 2 * pad) / Math.max(maxLa - minLa, 1e-6));
+  const ox = (W - (maxLo - minLo) * k * sc) / 2, oy = (H - (maxLa - minLa) * sc) / 2;
+  const xy = s => [ox + (s.lon - minLo) * k * sc, H - oy - (s.lat - minLa) * sc];
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  const mk = (t, a) => { const e = document.createElementNS(ns, t); for (const [x, y] of Object.entries(a)) e.setAttribute(x, y); return e; };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "route sketch: " + st.map(s => s.name).join(", "));
+  svg.append(mk("rect", { width: W, height: H, rx: 10, fill: "#eef0e8" }));
+  svg.append(mk("polyline", { points: st.map(s => xy(s).join(",")).join(" "), fill: "none", stroke: "#17181b", "stroke-width": 2.5, "stroke-dasharray": "7 5", "stroke-linejoin": "round" }));
+  const list = document.getElementById("stops");
+  st.forEach((s, i) => {
+    const [x, y] = xy(s), stay = s.kind === "stay";
+    svg.append(mk("circle", { cx: x, cy: y, r: 13, fill: stay ? "#1d7a4c" : "#17181b", stroke: "#fff", "stroke-width": 2.5 }));
+    const t = mk("text", { x, y: y + 5, "font-size": 14, "text-anchor": "middle", fill: stay ? "#fff" : "#ffc928", "font-weight": 800 }); t.textContent = i + 1; svg.append(t);
+    const li = el("li", stay ? "stay" : ""); const txt = el("div"); txt.append(el("strong", "", s.name || "stop"), el("small", "", nice(s.date) + (stay ? " · stay" : "")));
+    li.append(el("b", "", i + 1), txt); list.append(li);
+  });
+  document.getElementById("map").append(svg);
+  if (r.maps_link) { const a = document.getElementById("maplink"); a.href = r.maps_link; a.classList.remove("hidden"); }
+}
+
 document.getElementById("export").onclick = () => {
   const blob = new Blob([JSON.stringify({ trip: DATA.name, travellers: DATA.travellers, votes: state.votes, comments: state.comments, exported: new Date().toISOString() }, null, 1)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (DATA.name || "trip").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "-choices.json"; a.click();
 };
-function drawRoute() {
-  const r = DATA.route || {}; const st = r.stops || []; if (st.length < 2) return;
-  const box = document.getElementById("route"); box.classList.remove("hidden");
-  const lats = st.map(s => s.lat), lons = st.map(s => s.lon);
-  const [minLa, maxLa, minLo, maxLo] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
-  const W = 420, H = 280, pad = 26, k = Math.cos((minLa + maxLa) / 2 * Math.PI / 180);
-  const sx = (W - 2 * pad) / Math.max((maxLo - minLo) * k, 1e-6), sy = (H - 2 * pad) / Math.max(maxLa - minLa, 1e-6), sc = Math.min(sx, sy);
-  const xy = s => [pad + (s.lon - minLo) * k * sc, H - pad - (s.lat - minLa) * sc];
-  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "route sketch: " + st.map(s => s.name).join(", "));
-  const pl = document.createElementNS(ns, "polyline"); pl.setAttribute("points", st.map(s => xy(s).join(",")).join(" "));
-  pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#6b6b70"); pl.setAttribute("stroke-width", "2"); pl.setAttribute("stroke-dasharray", "6 4"); svg.appendChild(pl);
-  const list = document.createElement("ol");
-  st.forEach((s, i) => { const [x, y] = xy(s);
-    const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 11); c.setAttribute("fill", s.kind === "stay" ? "#1f7a4d" : "#1c1c1e"); svg.appendChild(c);
-    const t = document.createElementNS(ns, "text"); t.setAttribute("x", x); t.setAttribute("y", y + 5); t.setAttribute("font-size", "13"); t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "#fff"); t.setAttribute("font-weight", "600"); t.textContent = i + 1; svg.appendChild(t);
-    const li = document.createElement("li"); li.textContent = s.name || "stop"; const d = document.createElement("span"); d.textContent = "  " + (s.date || "") + (s.kind === "stay" ? " · stay" : ""); li.appendChild(d); list.appendChild(li); });
-  const wrap = document.createElement("div"); wrap.className = "map"; wrap.appendChild(svg); wrap.appendChild(list); box.appendChild(wrap);
-  if (r.maps_link) { const a = document.createElement("a"); a.href = r.maps_link; a.textContent = "Open the route in Google Maps"; a.target = "_blank"; a.rel = "noopener"; box.appendChild(a); }
-}
-render(); drawRoute();
+document.getElementById("zoom").onclick = e => e.currentTarget.close();
+renderAll(); drawRoute();
 </script>
 </body>
 </html>

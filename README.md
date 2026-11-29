@@ -128,7 +128,7 @@ allowances in code.
 - `check`: the plan checker. `profile`: merge a party's preferences, print memory lines.
 - `picker`, `choices`: a self-contained page where each traveller votes privately (photos labelled visitor or
   brochure, route sketch, vetoes win), and the agent reads the votes back.
-<p align="center"><img src="docs/images/picker.webp" alt="The trip picker page: route sketch with numbered stops, option cards with Pick, Maybe and Veto buttons per traveller, agreed options in green, a split option in amber, a vetoed option faded, and a running total against the budget" width="88%"><br><sub>The picker: each traveller votes privately; agreed, split and vetoed options; totals update as you choose.</sub></p>
+<p align="center"><img src="docs/images/picker.webp" alt="The trip picker page for a fictional two-person Kumaon trip: photo carousels with captions and credits on each card, stays and experiences with prices, graded claims (A to D), a Could disappoint note, each traveller's vote, Love / Maybe / No buttons, and running totals against the budget" width="88%"><br><sub>The picker (fictional trip; photos from Wikimedia Commons, credited on each photo): each traveller votes, a No takes a card out, every claim shows its evidence grade and every card says what could disappoint.</sub></p>
 
 - `trip now | day | ledger`: what's happening now, the day sheet, bookings and cancellation deadlines.
 - `mail`, `calendar`: booking emails and your calendar, read-only, through Google's official `gwscli`.
