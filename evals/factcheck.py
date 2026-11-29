@@ -83,6 +83,8 @@ def verify(c: dict, hotel_budget: list) -> dict:
         if t in ("drive_time", "distance"):
             if any(re.search(rf"\b{w}\b", f"{c['from']} {c['to']}", re.I) for w in VAGUE):
                 return {"result": "unverifiable", "why": "an endpoint is an area, not a point"}
+            if re.search(r"\band\b|\bback\b|\bvia\b|→|->", c["to"], re.I) or c["to"].count(",") >= 4:
+                return {"result": "unverifiable", "why": "a multi-stop day or round trip, not one leg"}
             r = gtt("route", c["from"], c["to"], "--provider", "google")
             if not r.get("ok"):
                 return {"result": "unverifiable", "why": r.get("message")}

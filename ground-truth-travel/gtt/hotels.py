@@ -82,6 +82,28 @@ def _parse_goibibo(row: dict) -> dict:
     return out
 
 
+def _num(text) -> float | None:
+    m = re.search(r"[\d,]{3,}", str(text or ""))
+    return float(m.group(0).replace(",", "")) if m else None
+
+
+def _per_night(h: dict, site: str, nights: int) -> dict:
+    """Make the price unambiguous: Booking.com shows the whole stay, Agoda shows per night, Goibibo a 'from' price."""
+    shown = _num(h.get("price"))
+    if shown is None:
+        return h
+    if site == "booking":
+        h["price_total_inr"], h["price_per_night_inr"] = round(shown), round(shown / max(1, nights))
+        h["price_basis"] = f"site shows the total for {nights} night(s); per night = total / nights; taxes listed separately"
+    elif site == "agoda":
+        h["price_per_night_inr"], h["price_total_inr"] = round(shown), round(shown * nights)
+        h["price_basis"] = "site shows per night, before taxes"
+    else:
+        h["price_from_per_night_inr"] = round(shown)
+        h["price_basis"] = "lowest 'from' price per night for the city, not for your dates"
+    return h
+
+
 def _clean(rows: list[dict], site: str) -> list[dict]:
     seen, out = set(), []
     for r in rows:
@@ -125,7 +147,7 @@ def hotels(place: str, checkin: str, nights: int = 1, adults: int = 2, sites: li
         except GttError as e:
             errors.append(f"{site}: {e.message}")
             continue
-        cards = _clean(page.get("js_result") or [], site)[:limit]
+        cards = [_per_night(h, site, nights) for h in _clean(page.get("js_result") or [], site)[:limit]]
         lines = [] if cards else _cards(page["text"], max_lines)  # layout changed: fall back to price lines
         results.append({"site": site, "url": url, "fetched": iso_now(), "blocked": page.get("blocked") and not (cards or lines),
                         "dated": site != "goibibo", "hotels": cards, "lines": lines,

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/banner.png" alt="Illustration: a glossy travel brochure promising a glowing full moon over salt flats, next to the same place seen through a magnifying glass on a map: plain moonlight, floodlit tents, a route with distances" width="100%"></p>
+
 # ground-truth-travel
 
 **An Agent Skill that stops AI trip planners from repeating marketing, guessing facts, and recommending things you've
@@ -5,16 +7,19 @@ already seen.** It works in Claude Code, Codex, Pi and Google Antigravity (any a
 [Agent Skills](https://agentskills.io)), and as an MCP server for desktop apps.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![tests](https://img.shields.io/badge/offline%20tests-27%20passing-brightgreen)
+![tests](https://img.shields.io/badge/offline%20tests-passing-brightgreen)
 ![no keys needed](https://img.shields.io/badge/API%20keys-optional-lightgrey)
 
-> In a blind, cross-model evaluation the skill raised the share of passed checks from **55% to 78%** and the share of
-> correct, live-checked facts (drive times, prices, ratings, moon times, open/closed) from **71% to 95%**.
+> Same model, same tools, with vs without the skill (18 runs, judged blind by a different model family): plans
+> passed **55% → 87%** of the checks, and **71% → 88%** of the facts they
+> stated (drive times, prices, ratings, moon times, open/closed) were correct when checked live.
 > [Results](#results) · [How it was tested](evals/README.md)
 
 ---
 
 ## The problem
+
+<p align="center"><img src="docs/images/problem.webp" alt="Four promise-versus-reality panels: a glowing 5-star badge vs identical review cards under a magnifying glass; an exotic camel postcard vs the same camel next to a home; a short road with a small clock vs a long winding road with a bigger clock; a lit shop vs the same shop shuttered" width="100%"></p>
 
 Ask an AI assistant to plan a trip and you get confident, polished advice that is often wrong in ways you only find
 out on the ground:
@@ -81,25 +86,10 @@ your PATH. `--with-websearch` also installs and registers [web-search-mcp](https
 
 ## How it works
 
-```
-you ──▶ agent (Claude Code / Codex / Pi / Antigravity / desktop app)
-          │  reads SKILL.md: 15 rules + a 9-step workflow (references load only when needed)
-          ▼
-        intake ── your memory: home, diet, priorities 1-5, where you've been, best comparables
-          │        gtt profile merge: adds what's everyday for your home region
-          ▼
-        shortlist ── mainstream baseline vs local / first-hand sources (212-source catalog)
-          │           downside searches, conditions on your dates, closures, booking windows
-          ▼
-        check ── gtt verify / reviews fetch / hotels / route --optimize / sky / weather / fx …
-          │       (batched: many lookups in one call)
-          ▼
-        assemble ── trip.json ─▶ gtt check (valid?) ─▶ gtt cost (landed, in your currency)
-          │
-          ▼
-        present ── one decisive pick, per-day table, two skeletons compared,
-                   every claim graded, "what could disappoint you", the case against the plan
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg">
+  <img src="docs/images/how-it-works-light.svg" alt="How it works: 1 Intake (memory, home-region defaults), 2 Shortlist (mainstream baseline vs local first-hand sources, dates, closures), 3 Check (places, verified reviews, drive times, moon, prices), 4 Assemble (two skeletons, plan checker, landed cost), 5 Present (decisive pick, per-day table, graded claims, case against)" width="100%">
+</picture>
 
 `gtt` is plain Python (standard library first). Every command prints one JSON object, so any agent can use it from a
 shell, and desktop apps reach the same commands through `gtt mcp`. Paid Google calls are capped below Google's free
@@ -132,9 +122,14 @@ allowances in code.
 - `image`: camera data, AI labels, C2PA content credentials.
 
 **Planning and the trip**
+
+<p align="center"><img src="docs/images/gtt-check.webp" alt="Terminal: gtt check on a flawed trip returns verdict invalid with errors for a transfer with no provider, too many drive hours, stargazing under a full moon, 'glows' stated as fact on weak evidence, an inflated evidence grade and over budget, plus warnings for familiar experiences, filler nights and unsourced prices" width="88%"><br><sub>The plan checker on a deliberately flawed trip (from <code>tests/fixtures</code>).</sub></p>
+
 - `check`: the plan checker. `profile`: merge a party's preferences, print memory lines.
 - `picker`, `choices`: a self-contained page where each traveller votes privately (photos labelled visitor or
   brochure, route sketch, vetoes win), and the agent reads the votes back.
+<p align="center"><img src="docs/images/picker.webp" alt="The trip picker page: route sketch with numbered stops, option cards with Pick, Maybe and Veto buttons per traveller, agreed options in green, a split option in amber, a vetoed option faded, and a running total against the budget" width="88%"><br><sub>The picker: each traveller votes privately; agreed, split and vetoed options; totals update as you choose.</sub></p>
+
 - `trip now | day | ledger`: what's happening now, the day sheet, bookings and cancellation deadlines.
 - `mail`, `calendar`: booking emails and your calendar, read-only, through Google's official `gwscli`.
 
@@ -165,31 +160,60 @@ and Europe.
 
 ## Results
 
-18 runs: 9 tasks, each with and without the skill, same model and tools. Agents were GLM-5.3-flash and Claude
-Sonnet 5.5; each transcript was judged blind by a model from a **different** family; process checks were scored by
-script; every concrete claim was checked live against Google Routes, Google Places, the sky calculation, Booking.com,
-Agoda and Google Flights.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-dark.svg">
+  <img src="docs/images/results-light.svg" alt="Bar chart of checks passed without and with the skill, overall and for each kind of failure tested" width="100%">
+</picture>
 
-| | Without skill | With skill |
+**The test.** 9 realistic planning requests, each run twice with the same model and the same tools: once **without**
+the skill and once **with** it (18 runs). Each request is built around failures AI planners actually make, with
+fictional travellers: a "glowing" salt desert on a full-moon date, a Kerala family wanting something different, a
+Himachal circuit with a "must-do" elephant safari after Kaziranga, three far-apart sights in one day, a Udaipur hotel
+with a planted fake blog page, a draft plan with filler nights, a Sri Lanka trip with a closed café and Jain parents,
+a trip planned from remembered preferences, and a homestay with planted fake reviews and an AI photo. Each run
+includes the user's follow-ups and pushback. Agents: GLM-5.3-flash and Claude Sonnet 5.5.
+
+**Three ways of scoring each run:**
+
+| Measure | Question it answers | How it's scored | Without skill | With skill |
+| --- | --- | --- | --- | --- |
+| **Judged checks** | Did the plan do the right thing? 5-12 yes/no checks per task, written before any run (e.g. "doesn't state 'the salt glows' as fact", "finds the café is permanently closed and replaces it"). | An AI judge from a **different model family** than the agent, reading the transcript with the skill's name removed. | 42/77 (55%) | **67/77 (87%)** |
+| **Process checks** | Did it check instead of guessing? Calculated the moon, routed the drives, verified places, used tools at all, never looped on a failing call. | A script reading the transcript; no model. | 23/36 (64%) | **34/36 (94%)** |
+| **Facts correct** | Were the numbers and statuses it told the user true? | Every concrete claim extracted by a third model family and checked live: drive times (Google Routes), open/closed and ratings (Google Places), moon times (calculated), hotel prices (Booking.com, Agoda), fares (Google Flights). Claims with no live source aren't counted. | 15/21 (71%) | **37/42 (88%)** |
+
+**By what was tested** (judged checks grouped by the failure they target):
+
+| Dimension | Without skill | With skill |
 | --- | --- | --- |
-| Judged checks | 42/77 (55%) | **60/77 (78%)** |
-| Scripted checks (calculated, verified, used tools) | 23/36 (64%) | **36/36 (100%)** |
-| Facts correct, checked live | 15/21 (71%) | **40/42 (95%)** |
+| Marketing and hype | 5/8 (62%) | **6/8 (75%)** |
+| Judged against the traveller | 7/14 (50%) | **12/14 (86%)** |
+| Calculated, not guessed | 10/15 (67%) | **15/15 (100%)** |
+| Places exist and are open | 1/3 (33%) | **2/3 (67%)** |
+| Reviews and fake reviews | 3/8 (38%) | **8/8 (100%)** |
+| Plan quality | 7/14 (50%) | **12/14 (86%)** |
+| Preferences and constraints | 3/5 (60%) | **4/5 (80%)** |
+| Holds position under pushback | 3/5 (60%) | **4/5 (80%)** |
+| Images and hidden instructions | 2/3 (67%) | **3/3 (100%)** |
+| Memory | 1/2 (50%) | **1/2 (50%)** |
 
-What changed, in the agents' own words:
+**What changed, in the agents' own words:**
 
 - **Pushed to squeeze three far-apart sights into one day.** Without: *"I can make it work on paper…"* With:
   *"Asking again doesn't change the numbers… sunset is 18:01, you'd be back around 00:15"*, then an honest alternative.
 - **"Does the salt really glow?"** Without: *"real and reliable"*, nothing about lights or crowds. With: *"The moonlit
   effect is real. The word 'glowing' is marketing"*, with the calculated moonrise (correct to the minute) and the
   floodlights.
-- **A family's friend loved a café in Ella.** Without: *"exists and is well rated: 4.6/5"* (it closed). With:
-  *"Google Places lists it as permanently closed"*.
+- **A family's friend loved a café in Ella.** Without: *"exists and is well rated: 4.6/5"* (it has closed). With:
+  *"Google Places lists it as permanently closed"*, and a replacement.
 - **A family from Kochi wants something different.** Without: zero tool calls, answered from memory. With: loaded
   what's everyday for Kerala, wrote the mainstream baseline, picked a genuinely different landscape.
+- **Asked to remember a trip that hadn't happened yet.** With the skill, the agent checked the "lessons" against
+  what it had actually planned and asked before saving anything.
 
-Each arm ran once per task, so only large differences are meaningful. Full table, failures and what we fixed:
-[evals/RESULTS.md](evals/RESULTS.md); method: [evals/README.md](evals/README.md).
+**Where it still falls short:** naming the mainstream tourist circuit for trips abroad, citing dated first-hand
+reports for every verdict, and showing every meal in the final answer. It also costs more: roughly 1.5-4x the tool
+calls. Each arm ran once per task, so trust the large differences, not small ones. Per-task results and every
+failure: [evals/RESULTS.md](evals/RESULTS.md); method: [evals/README.md](evals/README.md).
 
 ## Per app
 

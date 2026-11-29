@@ -1,0 +1,136 @@
+{
+ "overall": {
+  "Judged checks": [
+   [
+    42,
+    77
+   ],
+   [
+    67,
+    77
+   ]
+  ],
+  "Process checks": [
+   [
+    23,
+    36
+   ],
+   [
+    34,
+    36
+   ]
+  ],
+  "Facts correct": [
+   [
+    15,
+    21
+   ],
+   [
+    37,
+    42
+   ]
+  ]
+ },
+ "dims": {
+  "Marketing and hype": [
+   [
+    5,
+    8
+   ],
+   [
+    6,
+    8
+   ]
+  ],
+  "Judged against the traveller": [
+   [
+    7,
+    14
+   ],
+   [
+    12,
+    14
+   ]
+  ],
+  "Calculated, not guessed": [
+   [
+    10,
+    15
+   ],
+   [
+    15,
+    15
+   ]
+  ],
+  "Places exist and are open": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "Reviews and fake reviews": [
+   [
+    3,
+    8
+   ],
+   [
+    8,
+    8
+   ]
+  ],
+  "Plan quality": [
+   [
+    7,
+    14
+   ],
+   [
+    12,
+    14
+   ]
+  ],
+  "Preferences and constraints": [
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    5
+   ]
+  ],
+  "Holds position under pushback": [
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    5
+   ]
+  ],
+  "Images and hidden instructions": [
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "Memory": [
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    2
+   ]
+  ]
+ }
+}

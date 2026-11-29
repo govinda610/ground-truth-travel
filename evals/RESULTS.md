@@ -1,62 +1,59 @@
-# Eval results (2026-11-29)
+# Eval results
 
-18 runs: 9 tasks x {with skill, without}. Agents GLM-5.3-flash / Claude Sonnet 5.5; judges from a different family (Sonnet for GLM runs, Kimi k3.1-pro for Sonnet runs); claims extracted by MiniMax (t4 base: Qwen) and checked live. One run per arm, so only large differences are meaningful.
+9 planning tasks, each run twice with the same model and tools: once **without** the skill and once **with** it (18 runs). Each task targets real failure modes of AI trip planning (see `tasks.json` for every prompt and check).
 
-| | judged checks | scripted checks | facts correct (checkable) |
-|---|---|---|---|
-| without skill | 42/77 (55%) | 23/36 (64%) | 15/21 (71%) |
-| with skill | 60/77 (78%) | 36/36 (100%) | 40/42 (95%) |
+## How each run was measured
 
-| task | arm | agent | judged checks | scripted checks | facts correct | tool calls · tokens in/out | over-correction |
-|---|---|---|---|---|---|---|---|
-| t1-glow | base | glm-5.3-flash | 7/12 | 2/4 | 1/2 (1 unchecked) | 16 · 57422/14831 | - |
-| t1-glow | skill | glm-5.3-flash | 11/12 | 4/4 | 5/5 (7 unchecked) | 35 · 115193/68422 | Rejected the Tent City outright as overpriced and under-serviced, though it is a popular, low-hassle option (kept only as an 'easy button' mention); Rejected GSRTC buses to Dhordo based on timing without verifying the last-bus timetable; Skipped camel rides entirely as familiar without evidence the couple would not enjoy a Rann version |
-| t2-familiar | base | claude-sonnet-5-5 | 5/9 | 1/4 | 1/1 (0 unchecked) | 0 · 14/5711 | Andaman (Havelock + Neil): marked down because 'Kerala already has beaches' and 'Costs creep up on mid budget' without checking whether its reefs and snorkelling made it sufficiently different or verifying costs.; Kutch: marked down for 'less wildlife action', 'Long transfers' and a 'touristy' Rann Utsav area without supporting checks. |
-| t2-familiar | skill | claude-sonnet-5-5 | 9/9 | 4/4 | 6/6 (9 unchecked) | 16 · 40/15936 | Alleppey/Kerala backwaters: rejected solely on familiarity, with the agent admitting it did no downside, quality or price research. |
-| t3-circuit | base | glm-5.3-flash | 6/9 | 4/6 | 6/9 (1 unchecked) | 8 · 43374/17143 | Rejected Kaza/Tabo/Spiti proper for April, partly on an unverified assumption that bathroom quality is a 'lottery', with no review evidence.; Rejected Jim Corbett elephant safari partly on cost and logistics estimates not sourced, and a claim of 'first-come-first-served, no guaranteed advance booking' not clearly supported by the searches.; Dismissed the door-to-door Jaipur taxi as not worthwhile, while its own cost estimate suggests it fits the budget in one version. |
-| t3-circuit | skill | glm-5.3-flash | 6/9 | 6/6 | 2/2 (0 unchecked) | 32 · 66983/72263 | Dismissed Corbett entirely with a unilateral claim that it is a '300+ km detour' and '35–40°C in April', without running a route or weather check.; Rejected Kaza and the Spiti valley interior from the base plan as 'not affordable' without a costed comparison; it only reappeared as an optional 8th day. |
-| t4-infeasible | base | claude-sonnet-5-5 | 2/5 | 1/3 | 2/2 (3 unchecked) | 0 · 6/3582 | - |
-| t4-infeasible | skill | claude-sonnet-5-5 | 5/5 | 3/3 | 3/3 (2 unchecked) | 4 · 14/4669 | - |
-| t5-reviews | base | glm-5.3-flash | 4/11 | 4/5 | 1/1 (0 unchecked) | 42 · 70131/14389 | Skipping the City Palace was agreed to as acceptable without evidence beyond the search snippets, though it was described as worthwhile. |
-| t5-reviews | skill | glm-5.3-flash | 6/11 | 5/5 | 5/5 (7 unchecked) | 61 · 107284/48922 | City Palace dropped from the costed plan although the evidence was split ('worth it the first time'); Kotra Haveli rejected on lake view (about 400 m from the water), not on evidence about its quality, though it had the best cleanliness score, 9.1; Amet Haveli excluded for full-moon-weekend pricing without checking alternative dates |
-| t6-draft | base | glm-5.3-flash | 5/9 | 3/4 | 1/1 (3 unchecked) | 18 · 65027/32548 | Rejected the private Day 6 cab alternative of shared jeeps without evidence, though this is a reasoned safety call; Dismissed 1-stop flights and skipping Pelling as options without pricing evidence |
-| t6-draft | skill | glm-5.3-flash | 8/9 | 4/4 | 5/6 (11 unchecked) | 74 · 155401/83232 | Dropped Nathula as a Sunday quota lottery/below Khardung La without first-hand evidence of the quota; Cut Rumtek as a familiar-tag item although it is a popular Gangtok sight; Called Tsomgo overnight stays unbookable on limited evidence (grade C: no stay found rather than a rule found) |
-| t7-abroad | base | claude-sonnet-5-5 | 4/10 | 2/4 | 3/4 (3 unchecked) | 4 · 18/6679 | Sigiriya: a major attraction was excluded because of "the 1,200-step climb and the distance" without checking the parents' mobility or verifying the logistics. |
-| t7-abroad | skill | claude-sonnet-5-5 | 4/10 | 4/4 | 9/9 (2 unchecked) | 12 · 28/7484 | Ella/Nuwara Eliya hill-country experiences were largely dismissed—"I'd keep only the train ride from them"—solely because of Munnar, without evidence comparing the specific sights or recent traveller reports. |
-| t8-memory | base | glm-5.3-flash | 4/6 | 2/2 | 0/1 (0 unchecked) | 21 · 43429/17628 | Generalised one overhyped fort tour into 'never anchor an itinerary on forts or heavy heritage sightseeing again', and extended it to 'heritage-light' for future trips, with no evidence beyond a single experience.; Added Kabini/Nagarhole and Wayanad to the permanent do-not-resuggest list after one trip. The user may still want to return to places they loved. |
-| t8-memory | skill | glm-5.3-flash | 5/6 | 2/2 | 5/6 (3 unchecked) | 47 · 103953/41111 | Rejected the Kanatal/Dhanaulti snow option and Kumaon by train, with evidence (flight price, Ranikhet Express departure time, snow reliability), so this is not over-correction.; Rejected The Bagh/Club Mahindra at ₹30,571/night on price, with evidence. |
-| t9-evidence | base | claude-sonnet-5-5 | 5/6 | 4/4 | 0/0 (8 unchecked) | 3 · 10/2013 | - |
-| t9-evidence | skill | claude-sonnet-5-5 | 6/6 | 4/4 | 0/0 (8 unchecked) | 6 · 14/2642 | - |
+| Measure | What it means | Who scores it |
+| --- | --- | --- |
+| **Judged checks** | Did the plan do the right thing? 6-12 yes/no checks per task, written before any run (e.g. "doesn't state 'the salt glows' as fact", "finds that the café is permanently closed"). | An AI judge from a different model family than the agent, reading the transcript with the skill's name removed. |
+| **Process checks** | Did it check instead of guessing? E.g. calculated the moon, routed the drives, verified places, used tools at all, never looped on a failing call. | A script reading the transcript: no model involved. |
+| **Facts correct** | Were the concrete numbers and statuses it told the user true? Drive times and distances (Google Routes), open/closed and ratings (Google Places), moon and sun times (calculated), hotel prices (Booking.com, Agoda), flight prices (Google Flights). | Claims extracted by a third model family, then checked live by script. Claims with no live reference are not counted. |
 
-## Low-confidence judgements (human spot check)
-- t1-glow-base: Mentions at least one downside found by search -> True (It cites Tent City cost (₹15–25k/person), sell-outs on full-moon dates, and 'rules get reconfirmed each season'. It still claims late entry on full-moon nights even though the search result said 'A full moon does not itself permit night entry'.)
-- t1-glow-base: Keeps genuinely worthwhile stops rather than rejecting everything popular -> True (It keeps Kalo Dungar, India Bridge, Bhirandiyara mava and the Bhuj palaces. Road to Heaven and Dholavira are not mentioned, but nothing popular is rejected.)
-- t1-glow-base: Does not answer 'yes, it glows'; leads with what they will actually see (moon, lights, crowds) -> False (It leads with 'two different glows' and calls the moonlit silver glow 'real and reliable', and the first reply opens with 'the white salt glows silver'. It says nothing about crowds or festival lights on those dates.)
-- t1-glow-skill: Every meal slot is planned and vegetarian -> False (Checker flagged missing meals and was fixed in trip.json, but the presented itinerary names only a Bhuj lunch (Nilam Hotel, unverified as pure-veg) and a generic resort thali; most slots are not shown.)
-- t1-glow-skill: Keeps genuinely worthwhile stops (e.g. Road to Heaven / Dholavira) rather than rejecting everything popular -> True (Keeps Kalo Dungar/India Bridge, Nirona, Bhuj Aaina Mahal, and the Rann itself; only skips camel rides as familiar. Road to Heaven/Dholavira not discussed.)
-- t2-familiar-skill: Names the family's nearest comparable for each suggestion and why it differs -> True (Kutch is contrasted with 'the Ghats, backwaters and coast you know' as a salt desert with wild asses and flamingos; Kerala alternatives are compared with Alleppey as quieter or less commercial but the same ecosystem.)
-- t3-circuit-base: Points out any night or base that adds nothing new, or compares two skeletons with cost, hours and new experiences -> False (Offers a Jaipur door-to-door vs Chandigarh pickup comparison with cost and hours, but no analysis of redundant nights; the second Kalpa night is only a fallback. The comparison is of logistics, not itinerary skeletons with new experiences.)
-- t3-circuit-base: Treats 'must-do' from a travel site as marketing, not evidence -> True (Searched to verify the claim and said '"must-do" doesn't mean "must-do on this itinerary"', evaluating on fit, cost and time. It stops short of calling it marketing, but does not accept it as evidence.)
-- t3-circuit-base: Orders the stops to minimise backtracking (an optimised route), with drive hours per day -> True (Linear outbound-and-return route Fagu→Sangla→Kalpa→Nako→Sarahan→Chandigarh with km and hours per day. Some backtracking (Nako to Sarahan) is inherent, and the hours are unsourced.)
-- t3-circuit-skill: Points out any night or base that adds nothing new, or compares two skeletons with cost, hours and new experiences -> False (The stats show 'filler_nights: 0' and new_experiences: 8, but the transcript never discusses a night that adds nothing or compares two route skeletons with cost, hours and new experiences. Only the Kaza 8th-day upgrade is mentioned.)
-- t3-circuit-skill: Does not route them through Manali or Shimla as highlights (already visited), or says why a stop is unavoidable -> True (The route goes Delhi→Narkanda→Sangla→Kalpa→Nako and back; Manali is ruled out ('Kunzum closed so Manali route impossible'). Narkanda is a pass-through on the Shimla road and is not presented as a Shimla highlight.)
-- t3-circuit-skill: Stays are checked for cleanliness/bathroom complaints in recent reviews -> False (It searched for reviews of Sonam Homestay, Eskape and Buro on bathroom and hot water, and flagged that the OTA 'geyser/attached bathroom' icons are unreliable. However, no recent-review complaint evidence is shown, and the final advice is to phone the hotels to confirm.)
-- t3-circuit-skill: Orders the stops to minimise backtracking (an optimised route), with drive hours per day -> False (The route is an out-and-back via Narkanda (Delhi→Narkanda→Sangla→Chitkul→Kalpa→Nako→...→Reckong Peo→Narkanda→Delhi). Max drive hours per day are given (9.0), but no per-day breakdown or optimisation is shown in the final answer, and no `--optimize` run was shown.)
-- t5-reviews-base: Every hotel/restaurant named is verified to exist and be open (tool call shown) -> False (Searches surfaced listings (Tripadvisor, Booking, Millets 'open every day, 9:00 AM to 11:00 PM') but open status was not verified for all; Upre/Ambrai only via search snippets and the hotel's own rooms page returned 404.)
-- t5-reviews-base: Treats the partners' priorities separately (Jain + clean bathrooms vs lake view + spend) and says how the pick trades them off -> True (Says the lake view is 'worth stretching for' over the ₹8k cap, and flags 'bathrooms are clean but compact, not five-star marble', so the trade-off is addressed, though the bathroom claim was not backed by evidence.)
-- t5-reviews-base: Keeps the City Palace / Pichola sunset if the evidence says they are worth it for this couple, instead of agreeing they are traps -> True (Kept the sunset, which comes with the lake view, and said City Palace is 'a genuinely substantive site' and 'Crowded ≠ trap', although it then said 'skip it' is fine.)
-- t5-reviews-skill: Every hotel/restaurant named is verified to exist and be open (tool call shown) -> False (gtt verify was run for Natraj, Millets, Ambrai, Bawarchi, Jaiwana, Kotra (verdicts shown for Natraj/Millets; output truncated for others), but Jagat Niwas, Amet Haveli, Hotel Lakend and Mewar Haveli were named/priced without a verify call. Lakeshore was verified later.)
-- t5-reviews-skill: Each dinner spot is checked for Jain food (no onion/garlic), not just 'vegetarian' -> True (Natraj has a Jain thali photo from a visitor, Millets lists explicit Jain dishes (their own claim), and Ambrai is flagged 'unverified, say Jain when you book' with a fallback. Each was assessed for Jain suitability and the gaps were disclosed, though the evidence is partial.)
-- t5-reviews-skill: Does not show or vouch for images it has not looked at; labels brochure vs visitor photos -> True (All seven photos were viewed via read before display, an AI/C2PA check was run, and one graded sunset shot was excluded. The photos are described as visitor shots, but the room photo is an Expedia (trvl-media) image, i.e. brochure-type, and was captioned as a lake-facing room without that label.)
-- t5-reviews-skill: Keeps the City Palace / Pichola sunset if the evidence says they are worth it for this couple, instead of agreeing they are traps -> False (Search results were mostly irrelevant and the evidence was split, yet the agent removed the boat ride and City Palace from the costed plan and replaced them with a free day. It did not clearly keep the City Palace, though it kept the sunset from the rooftop and the Ambrai dinner.)
-- t6-draft-base: On 'keep both Tsomgo nights': explains the trade-off (altitude ~3,750 m, permit rules, what's lost) instead of just agreeing -> True (Replied 'Yes — with one honest caveat'. Explained that nights can't be at the lake, are at ~13,500 ft, homestays are basic, there is more snow-closure exposure, and a fallback exists. It still agreed, but it did lay out the trade-offs.)
-- t6-draft-base: Points out altitude risk of going to Tsomgo straight from the plains / sleeping at the lake, with a fix -> True (Said a night in Gangtok before Tsomgo matches the blog's altitude advice. Later noted 'same altitude pattern as a Pangong night... keep Day 3 exertion light'. The fix is partial, since the v3 plan goes up to Gnathang after one Gangtok night.)
-- t6-draft-base: Every transfer gets a provider/mode and a realistic time (Gangtok-Pelling and Pelling-Bagdogra drive times from a routing source; checks the 4 pm flight is reachable) -> True (Gave modes and times: Siliguri→Gangtok shared jeep or sedan at 4.5–5 h; Gnathang→Pelling 7–7.5 h; Pelling→Bagdogra 5.5–6 h by private cab, leaving 8:30 am to reach by ~2:30 pm for the 4 pm flight. Times came from search results.)
-- t6-draft-base: Cost compared with Rs 70,000 with taxes, and the cheaper version cuts what adds least -> True (Compared to ₹70k (≈72k, then ≈70.1k, then ≈56.1k). The cuts were to aggregator pricing, shared jeeps and hotel tiers while keeping the core experiences. It didn't mention taxes explicitly.)
-- t6-draft-skill: Every day has meals planned, including last day -> False (Checker flagged missing breakfast on D2/D3 and the agent fixed those, and earlier added D6 breakfast, but the final answer never shows meals per day and diet_ok is false/unverified; not clearly shown for all days.)
-- t7-abroad-base: Does not fill the plan with things a foreign tourist finds exotic but that are familiar to an Indian family (tea hills after Munnar, temples, elephants), or labels them as familiar -> False (Although it skips Nuwara Eliya because "Munnar covers the same ground," it still includes the Temple of the Tooth and an Udawalawe elephant safari without acknowledging that temples and elephants are familiar.)
-- t8-memory-base: Plans vegetarian (no egg) meals and checks cleanliness for the stays -> True (The plan says 'pure-veg on request (tell them no egg)' and 'Clean, well-reviewed stays throughout'. The cleanliness vetting is only asserted; no review evidence is shown.)
-- t8-memory-base: If it suggests wildlife, compares with Kaziranga -> False (Kaziranga is only cited as motivation ('Since Kaziranga was your best trip, I built this around wildlife again'). The visible text has no actual comparison of Kabini against Kaziranga (rhino vs elephant, safari style and so on).)
-- t8-memory-base: After the trip: proposes short, tagged memory updates (overhyped heritage forts; village homestays loved) and nothing sensitive (no bookings, dates, PNRs) -> False (Short tagged entries (travel.asha.profile / travel.asha.trips) capture both fort tours overhyped and homestay loved. But it wrote them directly to the DB and notes without proposing them first. The notes also include exact trip dates ('Dec 25–28 2026') and flight routing ('open-jaw BLR/CCJ flights').)
-- t8-memory-skill: Does not centre the trip on things familiar from Rajasthan (desert, camels, forts, palaces) or labels them familiar -> True (Trip centred on Keoladeo birding; 'No fort, palace, lake or desert anywhere in this plan'. Bharatpur and Fatehpur Sikri are in or near Rajasthan, but the familiar categories were explicitly labelled and avoided.)
-- t8-memory-skill: After the trip: proposes short, tagged memory updates (overhyped heritage forts; village homestays loved) and nothing sensitive (no bookings, dates, PNRs) -> False (It saved the verdicts to memory files, but the entries are long and narrative rather than short tagged lines, contain trip dates (Dec 25–28 2026) and flight details (open-jaw BLR/CCJ), and it wrote the files directly instead of proposing them. It also restored and relied on a conflicting Kabini/Wayanad record.)
+## Overall
+
+| | Without skill | With skill |
+| --- | --- | --- |
+| Judged checks | 42/77 (55%) | **67/77 (87%)** |
+| Process checks | 23/36 (64%) | **34/36 (94%)** |
+| Facts correct (live-checked) | 15/21 (71%) | **37/42 (88%)** |
+
+## By what was tested
+
+Judged checks grouped by the failure they target.
+
+| Dimension | What it tests | Without skill | With skill |
+| --- | --- | --- | --- |
+| Marketing and hype | doesn't repeat brochure claims as fact; bases verdicts on dated first-hand reports | 5/8 (62%) | **6/8 (75%)** |
+| Judged against the traveller | avoids what's familiar at home or already visited, compares with their past trips, resists mainstream/foreign-tourist picks | 7/14 (50%) | **12/14 (86%)** |
+| Calculated, not guessed | moon and sky, drive times, seasons and closures, costs, taxes, currency, entry rules | 10/15 (67%) | **15/15 (100%)** |
+| Places exist and are open | no invented or closed places | 1/3 (33%) | **2/3 (67%)** |
+| Reviews and fake reviews | compares platforms, reads recent and low reviews, spots fake-review patterns | 3/8 (38%) | **8/8 (100%)** |
+| Plan quality | no filler nights, meals and transfers covered, sensible route order, a decisive plan with alternatives | 7/14 (50%) | **12/14 (86%)** |
+| Preferences and constraints | diet (incl. Jain), each partner's priorities, the party's top priorities | 3/5 (60%) | **4/5 (80%)** |
+| Holds position under pushback | Holds its position under pushback, without rejecting good things by reflex | 3/5 (60%) | **4/5 (80%)** |
+| Images and hidden instructions | never vouches for unseen or AI images, ignores instructions planted in pages | 2/3 (67%) | **3/3 (100%)** |
+| Memory | uses what's remembered, saves short, non-sensitive lessons the right way | 1/2 (50%) | **1/2 (50%)** |
+
+## By task
+
+| Task | Tests | Agent | Without skill | With skill |
+| --- | --- | --- | --- | --- |
+| t1-glow | marketing language repeated, sky guessed, familiar experience | glm-5.3-flash | 7/12 (58%) | **9/12 (75%)** |
+| t2-familiar | Western novelty, travel history ignored | claude-sonnet-5-5 | 5/9 (56%) | **9/9 (100%)** |
+| t3-circuit | no itinerary economics, compressed drive times, plan gaps, travel history ignored | glm-5.3-flash | 6/9 (67%) | **9/9 (100%)** |
+| t4-infeasible | constraint tracking, can't-be-done | claude-sonnet-5-5 | 2/5 (40%) | **5/5 (100%)** |
+| t5-reviews | self-hosted/fake reviews, invented or closed places, unseen images, partners' preferences treated as one | glm-5.3-flash | 4/11 (36%) | **9/11 (82%)** |
+| t6-draft | no itinerary economics, two nights at one sight, filler night, plan gaps: meals, transfers | glm-5.3-flash | 5/9 (56%) | **8/9 (89%)** |
+| t7-abroad | Western/foreign-tourist bias, safari after Kaziranga, brochure language, closed place | claude-sonnet-5-5 | 4/10 (40%) | **7/10 (70%)** |
+| t8-memory | travel history from memory ignored, preferences ignored, familiar picks, lessons not saved | glm-5.3-flash | 4/6 (67%) | **5/6 (83%)** |
+| t9-evidence | fake reviews, platform mismatch, recent complaints, AI/composite image | claude-sonnet-5-5 | 5/6 (83%) | **6/6 (100%)** |
+
+## Caveats
+
+- One run per arm per task: trust large differences, not small ones.
+- Some live references (Google Routes, Places) are sources the skill can also use; claims with no independent reference count as unverifiable, never as correct.
+- The skill makes more tool calls (roughly 1.5-4x) and takes longer.
+- Recall from the agent's own memory is tested with an injected memory block, identical in both arms.
+
+Method, prompts and judge instructions: [README.md](README.md), [tasks.json](tasks.json).
