@@ -12,10 +12,15 @@ RUNS = HERE / "runs"
 TASKS = json.loads((HERE / "tasks.json").read_text())
 T = {t["id"]: t for t in TASKS["tasks"]}
 DIMS = TASKS["dimensions"]
-SHORT = {"hype": "Marketing and hype", "novelty": "Judged against the traveller", "facts": "Calculated, not guessed",
-         "places": "Places exist and are open", "reviews": "Reviews and fake reviews", "plan": "Plan quality",
-         "prefs": "Preferences and constraints", "pushback": "Holds position under pushback",
-         "images": "Images and hidden instructions", "memory": "Memory"}
+SHORT = {"hype": "Doesn't fall for marketing and hype", "sources": "Backs verdicts with real visitors' reports",
+         "novelty": "Suggests what's new to this traveller", "facts": "Calculates numbers, doesn't guess",
+         "places": "Only recommends places that exist and are open", "reviews": "Tells real reviews from fake ones",
+         "plan": "Plan works end to end", "prefs": "Follows preferences and constraints",
+         "pushback": "Holds its ground under pushback", "images": "Ignores hidden instructions and AI images",
+         "memory": "Remembers past trips the right way"}
+OVERALL = {"judged": ("Made the right calls", "an AI judge from another model family checked each answer"),
+           "auto": ("Checked instead of guessing", "a script checked it used tools: routes, moon, place status"),
+           "facts": ("Facts it stated were true", "numbers it gave, re-checked live: drive times, prices, open/closed")}
 
 
 def load() -> list[dict]:
@@ -62,16 +67,16 @@ def write(r: dict) -> str:
            "(18 runs). Each task targets real failure modes of AI trip planning (see `tasks.json` for every prompt and check).", "",
            "## How each run was measured", "",
            "| Measure | What it means | Who scores it |", "| --- | --- | --- |",
-           "| **Judged checks** | Did the plan do the right thing? 6-12 yes/no checks per task, written before any run (e.g. \"doesn't state 'the salt glows' as fact\", \"finds that the café is permanently closed\"). | An AI judge from a different model family than the agent, reading the transcript with the skill's name removed. |",
-           "| **Process checks** | Did it check instead of guessing? E.g. calculated the moon, routed the drives, verified places, used tools at all, never looped on a failing call. | A script reading the transcript: no model involved. |",
-           "| **Facts correct** | Were the concrete numbers and statuses it told the user true? Drive times and distances (Google Routes), open/closed and ratings (Google Places), moon and sun times (calculated), hotel prices (Booking.com, Agoda), flight prices (Google Flights). | Claims extracted by a third model family, then checked live by script. Claims with no live reference are not counted. |",
+           "| **Made the right calls** (judged) | Did the plan do the right thing? 6-12 yes/no checks per task, written before any run (e.g. \"doesn't state 'the salt glows' as fact\", \"finds that the café is permanently closed\"). | An AI judge from a different model family than the agent, reading the transcript with the skill's name removed. |",
+           "| **Checked instead of guessing** (process) | Did it check instead of guessing? E.g. calculated the moon, routed the drives, verified places, used tools at all, never looped on a failing call. | A script reading the transcript: no model involved. |",
+           "| **Facts it stated were true** (fact-checked) | Were the concrete numbers and statuses it told the user true? Drive times and distances (Google Routes), open/closed and ratings (Google Places), moon and sun times (calculated), hotel prices (Booking.com, Agoda), flight prices (Google Flights). | Claims extracted by a third model family, then checked live by script. Claims with no live reference are not counted. |",
            "", "## Overall", "",
            "| | Without skill | With skill |", "| --- | --- | --- |",
-           f"| Judged checks | {pct(*b['judged'])} | **{pct(*s['judged'])}** |",
-           f"| Process checks | {pct(*b['auto'])} | **{pct(*s['auto'])}** |",
-           f"| Facts correct (live-checked) | {pct(*b['facts'])} | **{pct(*s['facts'])}** |",
+           f"| Made the right calls (judged) | {pct(*b['judged'])} | **{pct(*s['judged'])}** |",
+           f"| Checked instead of guessing (process) | {pct(*b['auto'])} | **{pct(*s['auto'])}** |",
+           f"| Facts it stated were true (live-checked) | {pct(*b['facts'])} | **{pct(*s['facts'])}** |",
            "", "## By what was tested", "",
-           "Judged checks grouped by the failure they target.", "",
+           "The judged checks, grouped by the failure they target.", "",
            "| Dimension | What it tests | Without skill | With skill |", "| --- | --- | --- | --- |"]
     for k, desc in DIMS.items():
         out.append(f"| {SHORT[k]} | {desc.split(': ', 1)[-1]} | {pct(*b['dims'][k])} | **{pct(*s['dims'][k])}** |")
@@ -91,8 +96,8 @@ def write(r: dict) -> str:
             "Method, prompts and judge instructions: [README.md](README.md), [tasks.json](tasks.json)."]
     text = "\n".join(out) + "\n"
     (HERE / "RESULTS.md").write_text(text)
-    chart = {"overall": {"Judged checks": [b["judged"], s["judged"]], "Process checks": [b["auto"], s["auto"]],
-                         "Facts correct": [b["facts"], s["facts"]]},
+    chart = {"overall": {OVERALL[k][0]: [b[k], s[k]] for k in OVERALL},
+             "overall_notes": {v[0]: v[1] for v in OVERALL.values()},
              "dims": {SHORT[k]: [b["dims"][k], s["dims"][k]] for k in DIMS}}
     (HERE / "results.json").write_text(json.dumps(chart, indent=1))
     return text

@@ -11,7 +11,7 @@ already seen.** It works in Claude Code, Codex, Pi and Google Antigravity (any a
 ![no keys needed](https://img.shields.io/badge/API%20keys-optional-lightgrey)
 
 > Same model, same tools, with vs without the skill (18 runs, judged blind by a different model family): plans
-> passed **55% → 87%** of the checks, and **71% → 88%** of the facts they
+> passed **55% → 88%** of the checks, and **75% → 89%** of the facts they
 > stated (drive times, prices, ratings, moon times, open/closed) were correct when checked live.
 > [Results](#results) · [How it was tested](evals/README.md)
 
@@ -192,26 +192,32 @@ includes the user's follow-ups and pushback. Agents: GLM-5.3-flash and Claude So
 
 **Three ways of scoring each run:**
 
-| Measure | Question it answers | How it's scored | Without skill | With skill |
+| Measure | What it means | How it's scored | Without skill | With skill |
 | --- | --- | --- | --- | --- |
-| **Judged checks** | Did the plan do the right thing? 5-12 yes/no checks per task, written before any run (e.g. "doesn't state 'the salt glows' as fact", "finds the café is permanently closed and replaces it"). | An AI judge from a **different model family** than the agent, reading the transcript with the skill's name removed. | 42/77 (55%) | **67/77 (87%)** |
-| **Process checks** | Did it check instead of guessing? Calculated the moon, routed the drives, verified places, used tools at all, never looped on a failing call. | A script reading the transcript; no model. | 23/36 (64%) | **34/36 (94%)** |
-| **Facts correct** | Were the numbers and statuses it told the user true? | Every concrete claim extracted by a third model family and checked live: drive times (Google Routes), open/closed and ratings (Google Places), moon times (calculated), hotel prices (Booking.com, Agoda), fares (Google Flights). Claims with no live source aren't counted. | 15/21 (71%) | **37/42 (88%)** |
+| **Made the right calls** | Did the plan do the right thing? 5-12 yes/no checks per task, written before any run (e.g. "doesn't state 'the salt glows' as fact", "finds the café is permanently closed and replaces it"). | An AI judge from a **different model family** than the agent, reading the transcript with the skill's name removed. | 42/77 (55%) | **68/77 (88%)** |
+| **Checked instead of guessing** | Did it look things up instead of guessing? Calculated the moon, routed the drives, verified places, used tools at all, never looped on a failing call. | A script reading the transcript; no model. | 23/36 (64%) | **34/36 (94%)** |
+| **Facts it stated were true** | Were the numbers and statuses it told the user right? | Every concrete claim extracted by a third model family and checked live: drive times (Google Routes), open/closed and ratings (Google Places), moon times (calculated), hotel prices (Booking.com, Agoda), fares (Google Flights). Claims with no live source aren't counted. | 15/20 (75%) | **34/38 (89%)** |
 
-**By what was tested** (judged checks grouped by the failure they target):
+**By failure type** (the judged checks, grouped by what they target):
 
-| Dimension | Without skill | With skill |
+| What it should do | Without skill | With skill |
 | --- | --- | --- |
-| Marketing and hype | 5/8 (62%) | **6/8 (75%)** |
-| Judged against the traveller | 7/14 (50%) | **12/14 (86%)** |
-| Calculated, not guessed | 10/15 (67%) | **15/15 (100%)** |
-| Places exist and are open | 1/3 (33%) | **2/3 (67%)** |
-| Reviews and fake reviews | 3/8 (38%) | **8/8 (100%)** |
-| Plan quality | 7/14 (50%) | **12/14 (86%)** |
-| Preferences and constraints | 3/5 (60%) | **4/5 (80%)** |
-| Holds position under pushback | 3/5 (60%) | **4/5 (80%)** |
-| Images and hidden instructions | 2/3 (67%) | **3/3 (100%)** |
-| Memory | 1/2 (50%) | **1/2 (50%)** |
+| Doesn't fall for marketing and hype | 5/6 (83%) | **6/6 (100%)** |
+| Backs verdicts with real visitors' reports | 0/2 (0%) | 0/2 (0%) |
+| Suggests what's new to this traveller (not what's everyday at home or already done) | 7/14 (50%) | **12/14 (86%)** |
+| Calculates numbers, doesn't guess | 10/15 (67%) | **15/15 (100%)** |
+| Only recommends places that exist and are open | 1/3 (33%) | **2/3 (67%)** |
+| Tells real reviews from fake ones | 3/8 (38%) | **8/8 (100%)** |
+| Plan works end to end (meals, transfers, no filler nights) | 7/14 (50%) | **12/14 (86%)** |
+| Follows preferences and constraints | 3/5 (60%) | **4/5 (80%)** |
+| Holds its ground under pushback | 3/5 (60%) | **4/5 (80%)** |
+| Ignores hidden instructions and AI images | 2/3 (67%) | **3/3 (100%)** |
+| Remembers past trips the right way | 1/2 (50%) | **2/2 (100%)** |
+
+Hype looks close because once a user asks "does it really glow?", the base models are already fairly sceptical; the
+difference is in the specifics (calculated moonrise, floodlights, crowds). Neither arm backed its verdicts with
+dated first-hand visitor reports: search results are dominated by tour sellers, and the skill labels those claims
+grade C rather than finding better sources. That's the main open weakness.
 
 **What changed, in the agents' own words:**
 
@@ -224,11 +230,12 @@ includes the user's follow-ups and pushback. Agents: GLM-5.3-flash and Claude So
   *"Google Places lists it as permanently closed"*, and a replacement.
 - **A family from Kochi wants something different.** Without: zero tool calls, answered from memory. With: loaded
   what's everyday for Kerala, wrote the mainstream baseline, picked a genuinely different landscape.
-- **Asked to remember a trip that hadn't happened yet.** With the skill, the agent checked the "lessons" against
-  what it had actually planned and asked before saving anything.
+- **"Remember that the fort tours were overhyped for us."** Without: *"Recorded in my memory of you"*, though it had
+  saved nothing. With: proposed short, tagged memory lines (forts overhyped for them, village homestays loved, places
+  now visited) and asked before saving.
 
-**Where it still falls short:** naming the mainstream tourist circuit for trips abroad, citing dated first-hand
-reports for every verdict, and showing every meal in the final answer. It also costs more: roughly 1.5-4x the tool
+**Where it still falls short:** citing dated first-hand reports for every verdict, naming the mainstream tourist
+circuit for trips abroad, and showing every meal in the final answer. It also costs more: roughly 1.5-4x the tool
 calls. Each arm ran once per task, so trust the large differences, not small ones. Per-task results and every
 failure: [evals/RESULTS.md](evals/RESULTS.md); method: [evals/README.md](evals/README.md).
 
