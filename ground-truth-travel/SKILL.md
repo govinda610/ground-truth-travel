@@ -65,6 +65,9 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
    your memory (`references/memory.md`); show them in 2-3 lines and ask "still true?". Need: who's going, dates or
    window, budget, hard filters (diet, mobility, payment), priorities 1-5 (cleanliness, safety, food, comfort, value,
    uniqueness, offbeat, ...), what's familiar at home, best and worst recent trip. Record answers as stated vs inferred.
+   Then put every traveller (from memory or the conversation) into `trip.json` and run `gtt profile merge trip.json`:
+   it adds what's everyday for their home region (e.g. salt flats, desert, forts for Rajasthan) to the familiar list.
+   Do this before shortlisting, even when memory already has a familiar list.
 3. **Shortlist.** Mainstream baseline first (rule 0), then candidates from non-mainstream and local sources
    (`gtt sources --need first-hand --region XX`).
    For each: nearest comparable from their history, downside search, conditions on their dates (`gtt sky`,
