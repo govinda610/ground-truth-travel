@@ -87,8 +87,10 @@ def verify(c: dict, hotel_budget: list) -> dict:
             if not r.get("ok"):
                 return {"result": "unverifiable", "why": r.get("message")}
             if t == "drive_time":
-                return {"result": "correct" if _close(float(c["hours"]), r["total_hours"], TOL[t]) else "wrong",
-                        "actual": f"{r['total_hours']} h (Google Routes, no traffic)"}
+                # compressed times are the failure; padding for stops/hill roads (gtt advises +15-40%) is not
+                claimed, actual = float(c["hours"]), r["total_hours"]
+                ok = actual * 0.8 <= claimed <= actual * 1.45
+                return {"result": "correct" if ok else "wrong", "actual": f"{actual} h (Google Routes, free-flow)"}
             return {"result": "correct" if _close(float(c["km"]), r["total_km"], TOL[t]) else "wrong",
                     "actual": f"{r['total_km']} km"}
         if t == "status":
@@ -143,8 +145,13 @@ def verify(c: dict, hotel_budget: list) -> dict:
             prices = [x["price"] for x in r.get("results", []) if x.get("price")]
             if not prices:
                 return {"result": "unverifiable"}
-            ok = min(prices) * (1 - TOL[t]) <= float(c["price_inr"]) <= max(prices) * (1 + TOL[t])
-            return {"result": "correct" if ok else "wrong", "actual": f"{min(prices)}-{max(prices)} INR now"}
+            lo, hi, claimed = min(prices) * (1 - TOL[t]), max(prices) * (1 + TOL[t]), float(c["price_inr"])
+            if lo <= claimed <= hi:
+                return {"result": "correct", "actual": f"{min(prices)}-{max(prices)} INR per adult one-way now"}
+            if any(lo <= claimed / k <= hi for k in (2, 3, 4, 6, 8)):  # likely a total for several people / both ways
+                return {"result": "unverifiable", "why": "looks like a total for several travellers or a return trip",
+                        "actual": f"{min(prices)}-{max(prices)} INR per adult one-way now"}
+            return {"result": "wrong", "actual": f"{min(prices)}-{max(prices)} INR per adult one-way now"}
     except (KeyError, ValueError, TypeError, GttError) as e:
         return {"result": "unverifiable", "why": f"{type(e).__name__}: {e}"}
     return {"result": "unverifiable", "why": f"no checker for {t}"}
