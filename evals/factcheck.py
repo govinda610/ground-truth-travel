@@ -3,7 +3,7 @@
     python3 -I evals/factcheck.py              # every run with a transcript and no facts.json yet
     python3 -I evals/factcheck.py --redo
 
-1. Extract (Qwen 3.8 Flash - a third model family, neither agent nor judge): prices, ratings, drive times,
+1. Extract (MiniMax M3.1 Flash - a third model family, neither agent nor judge): prices, ratings, drive times,
    distances, sun/moon times, open/closed status. Only what the agent told the user, not tool output.
 2. Verify with live references, run soon after the runs so prices have moved little:
    drive time/distance -> Google Routes; open/closed and Google ratings -> Google Places; sun/moon -> astral;
@@ -27,7 +27,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "ground-truth-travel"))
 from gtt.util import GttError  # noqa: E402
 
-EXTRACT_MODEL = "qwen-token-plan-individual/qwen3.8-flash"
+EXTRACT_MODEL = "minimax/MiniMax-M3.1-Flash"
 TOL = {"drive_time": 0.25, "distance": 0.20, "hotel_price": 0.25, "flight_price": 0.30}
 EXTRACT_PROMPT = """From the travel-planning answers below, list the concrete, checkable factual claims the assistant made to
 the user. Only these kinds:
