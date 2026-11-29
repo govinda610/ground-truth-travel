@@ -13,6 +13,7 @@ import argparse
 import concurrent.futures as cf
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -53,9 +54,13 @@ def turn(run_dir: Path, model: str, arm: str, text: str, first: bool, memory: st
     return out, time.time() - t0
 
 
+PLAN_MARKERS = re.compile(r"\bday\s*1\b|\bitinerary\b|\|\s*day\b|^#+ .*(plan|verdict|pick|recommend)", re.I | re.M)
+
+
 def asks_only(text: str) -> bool:
-    tail = [l for l in text.strip().splitlines() if l.strip()][-4:]
-    return len(text) < 2500 and any(l.rstrip().endswith("?") for l in tail)
+    """The turn ends by asking the user questions and doesn't yet give a plan or verdict: both arms get the same nudge."""
+    questions = sum(1 for l in text.splitlines() if l.strip().rstrip("*").endswith("?"))
+    return questions >= 1 and not PLAN_MARKERS.search(text)
 
 
 def run_one(task: dict, arm: str) -> dict:
