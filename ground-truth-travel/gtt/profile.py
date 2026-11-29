@@ -5,6 +5,8 @@ agent copies them into trip.json["travellers"], and these helpers turn them into
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from statistics import mean
 
 from .util import GttError, load_json_file
@@ -17,14 +19,37 @@ def tag(s: str) -> str:
     return "-".join(str(s).lower().replace("_", " ").split())
 
 
+REGIONS = Path(__file__).resolve().parent.parent / "catalog" / "familiar_by_region.json"
+
+
+def region_familiar(home: str) -> set:
+    """Everyday-at-home defaults for a home region (catalog/familiar_by_region.json): India-wide + the state."""
+    try:
+        regions = json.loads(REGIONS.read_text())["regions"]
+    except (OSError, ValueError, KeyError):
+        return set()
+    text = (home or "").lower()
+    out = set()
+    for r in regions.values():
+        if any(m in text for m in r["match"]):
+            out |= {tag(x) for x in r["familiar"]}
+    if out and any(r for code, r in regions.items() if code.startswith("IN-") and any(m in text for m in r["match"])):
+        out |= {tag(x) for x in regions["IN"]["familiar"]}
+    return out
+
+
 def merge(travellers: list[dict]) -> dict:
     """Hard filters add up (union); weights are averaged and big disagreements are flagged."""
     diet, familiar, done, musts, mobility, comparables, conflicts = set(), set(), set(), set(), [], {}, []
+    defaults: set = set()
     weights: dict[str, list[tuple[str, float]]] = {}
     for t in travellers:
         who = t.get("name", "?")
         diet |= {tag(x) for x in t.get("diet", [])}
-        familiar |= {tag(x) for x in t.get("familiar", [])}
+        not_familiar = {tag(x) for x in t.get("not_familiar", [])}  # the traveller says these are new to them
+        seeded = region_familiar(t.get("home", "")) - not_familiar
+        defaults |= seeded
+        familiar |= {tag(x) for x in t.get("familiar", [])} | seeded
         done |= {str(x).lower().strip() for x in t.get("done", [])}
         musts |= {str(x).strip() for x in t.get("non_negotiables", [])}
         if t.get("mobility"):
@@ -44,6 +69,7 @@ def merge(travellers: list[dict]) -> dict:
             conflicts.append(f"{k}: " + ", ".join(f"{w}={v:g}" for w, v in vals))
     top = sorted(merged_weights, key=lambda k: -merged_weights[k])[:4]
     return {"travellers": [t.get("name") for t in travellers], "diet": sorted(diet), "familiar": sorted(familiar),
+            "familiar_from_home_region": sorted(defaults),
             "done": sorted(done), "non_negotiables": sorted(musts), "mobility": mobility,
             "comparables": comparables, "weights": merged_weights, "top_priorities": top, "conflicts": conflicts}
 

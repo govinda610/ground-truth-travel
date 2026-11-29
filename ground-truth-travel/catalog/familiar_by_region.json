@@ -1,0 +1,25 @@
+{
+ "schema": "gtt.familiar/1",
+ "rule": "Defaults for what is everyday (not novel) for someone from a region. They seed the familiar list; the traveller's own answers override them. Tags match experience tags in trip.json.",
+ "regions": {
+  "IN": {"match": ["india"], "familiar": ["temple", "elephant", "elephant-ride", "monkeys", "street-food", "bazaar", "festival-crowds", "cows-on-roads", "rickshaw", "spice-market", "palace", "fort"]},
+  "IN-RJ": {"match": ["rajasthan", "jaipur", "jodhpur", "udaipur", "ajmer", "bikaner", "jaisalmer", "kota", "pushkar"], "familiar": ["desert", "dunes", "camel", "camel-ride", "camel-cart", "fort", "palace", "stepwell", "lake-with-ghats", "folk-dance", "village-crafts", "full-moon", "salt-flat", "flamingos"]},
+  "IN-GJ": {"match": ["gujarat", "ahmedabad", "surat", "vadodara", "rajkot", "bhuj"], "familiar": ["salt-flat", "desert", "village-crafts", "stepwell", "flamingos", "garba", "camel"]},
+  "IN-KL": {"match": ["kerala", "kochi", "trivandrum", "thiruvananthapuram", "kozhikode", "calicut", "thrissur", "alleppey"], "familiar": ["backwaters", "houseboat", "tea-hills", "spice-plantation", "beach", "coconut-palms", "elephant", "kathakali", "ayurveda", "western-ghats-forest", "waterfall"]},
+  "IN-KA": {"match": ["karnataka", "bengaluru", "bangalore", "mysuru", "mysore", "mangalore"], "familiar": ["coffee-plantation", "western-ghats-forest", "palace", "temple", "waterfall", "elephant"]},
+  "IN-TN": {"match": ["tamil nadu", "chennai", "madurai", "coimbatore"], "familiar": ["temple", "beach", "tea-hills", "hill-station"]},
+  "IN-HP": {"match": ["himachal", "shimla", "manali", "dharamshala"], "familiar": ["mountains", "snow", "pine-forest", "apple-orchards", "monastery", "river-rafting"]},
+  "IN-UK": {"match": ["uttarakhand", "dehradun", "rishikesh", "haridwar", "nainital"], "familiar": ["mountains", "ganga-aarti", "river-rafting", "pine-forest", "hill-station"]},
+  "IN-MH": {"match": ["maharashtra", "mumbai", "pune", "nashik", "nagpur"], "familiar": ["western-ghats-forest", "fort", "beach", "monsoon-waterfalls", "hill-station"]},
+  "IN-DL": {"match": ["delhi", "gurgaon", "gurugram", "noida"], "familiar": ["mughal-monuments", "fort", "bazaar", "street-food"]},
+  "IN-WB": {"match": ["west bengal", "kolkata", "darjeeling", "siliguri"], "familiar": ["tea-hills", "toy-train", "durga-puja", "mangroves"]},
+  "IN-AS": {"match": ["assam", "guwahati", "meghalaya", "shillong"], "familiar": ["tea-gardens", "rhino", "elephant", "jungle-safari", "waterfall", "living-root-bridges"]},
+  "IN-GA": {"match": ["goa", "panaji"], "familiar": ["beach", "portuguese-churches", "seafood", "nightlife"]}
+ },
+ "foreign_tourist_staples": {
+  "IN": ["elephant ride", "camel safari", "desert camp", "palace hotel", "yoga retreat", "Taj Mahal", "Golden Triangle", "houseboat", "tea plantation tour", "spice market tour", "Holi festival"],
+  "LK": ["elephant safari (Minneriya/Kaudulla/Udawalawe)", "tea plantation tour", "Sigiriya", "Kandy temple", "train to Ella", "stilt fishermen"],
+  "TH": ["elephant sanctuary", "temple tour", "night market", "cooking class", "island hopping"],
+  "ID": ["rice terraces", "temple tour", "monkey forest", "volcano sunrise"]
+ }
+}

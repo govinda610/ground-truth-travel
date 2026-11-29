@@ -68,11 +68,14 @@ def summarise() -> str:
         judged = sum(1 for c in checks if c.get("pass"))
         lows += [f"{d['run']}: {c.get('check')} -> {c.get('pass')} ({c.get('reason')})" for c in checks if c.get("confidence") == "low"]
         head = (RUNS / d["run"] / "transcript.md").read_text().splitlines()[1]
-        rows.append((d["task"], d["arm"], d["agent"], f"{judged}/{len(checks)}", f"{d['auto']['passed']}/{d['auto']['of']}",
+        fpath = RUNS / d["run"] / "facts.json"
+        f = json.loads(fpath.read_text()) if fpath.exists() else {}
+        facts = f"{f.get('correct', 0)}/{f.get('correct', 0) + f.get('wrong', 0)} ({f.get('unverifiable', 0)} unchecked)" if f else "-"
+        rows.append((d["task"], d["arm"], d["agent"], f"{judged}/{len(checks)}", f"{d['auto']['passed']}/{d['auto']['of']}", facts,
                      head.replace("tool calls: ", "").replace(" | tokens in/out: ", " · "),
                      "; ".join((d.get("verdict") or {}).get("over_correction") or []) or "-"))
-    lines = ["| task | arm | agent | judged checks | scripted checks | tool calls · tokens in/out | over-correction |",
-             "|---|---|---|---|---|---|---|"]
+    lines = ["| task | arm | agent | judged checks | scripted checks | facts correct | tool calls · tokens in/out | over-correction |",
+             "|---|---|---|---|---|---|---|---|"]
     lines += [f"| {' | '.join(r)} |" for r in rows]
     if lows:
         lines += ["", "## Low-confidence judgements (human spot check)", *[f"- {l}" for l in lows]]

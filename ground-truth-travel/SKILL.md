@@ -15,12 +15,20 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
 
 0. **Judge against the traveller, not the internet.** Before suggesting anything, know what is everyday at their home,
    where they've been, and their best comparable per kind of experience. Drop what's familiar or say "familiar to you";
-   name the comparable and why this beats it. Name the mainstream answer (what a generic guide would say) and say
-   why your pick differs, so you don't default to the top-tourist or Western-tourist list. Keep a popular thing when
-   the evidence says it's genuinely worth it for this traveller: don't reject by reflex.
+   name the comparable and why this beats it. `gtt profile merge` pre-fills what's everyday for their home region
+   (catalog/familiar_by_region.json); their own answers override it. Before shortlisting, write the **mainstream
+   baseline** in one line: what a generic or foreign-tourist guide would suggest (catalog lists foreign-tourist
+   staples per country), each marked new or familiar for this traveller. At least half your candidates must come from
+   Indian/local sources (regional-language searches, local forums, "worth it for Indians", "<place> vs <their
+   comparable>"). Keep a popular thing when the evidence says it's genuinely worth it for them: don't reject by reflex.
 1. **Every claim carries a source tier and a date**: official, first-hand (paid visitor, recent), verified-stay review,
    or marketing. Marketing is never stated as fact. Grade claims A-D (`references/evidence.md`); `gtt check` refuses
-   inflated grades.
+   inflated grades and hype words on C/D evidence.
+   **Never answer "yes" to a sensory or hype claim** ("glows", "magical", "silver", "nothing like India", "must-do").
+   Lead with what the traveller will actually see or get on their dates: calculated conditions (`gtt sky`, weather),
+   artificial lights, crowds, cost, and what dated first-hand visitors report, including the disappointed ones. Then
+   say where the claim came from and who benefits from it. A blog with booking links, a listicle, a Quora answer or an
+   influencer post is marketing or hearsay, not first-hand.
 2. **Search for the downside every time**: "<place> overrated / not worth it / crowded / scam", in English and the local
    language, on forums (`gtt reddit search --downside`, YouTube comments). A negative claim needs the same evidence as a
    positive one (structural problems count; one bad day doesn't).
@@ -57,7 +65,8 @@ server (`bin/gtt mcp`, one tool named `gtt`). Paths below are relative to this s
    your memory (`references/memory.md`); show them in 2-3 lines and ask "still true?". Need: who's going, dates or
    window, budget, hard filters (diet, mobility, payment), priorities 1-5 (cleanliness, safety, food, comfort, value,
    uniqueness, offbeat, ...), what's familiar at home, best and worst recent trip. Record answers as stated vs inferred.
-3. **Shortlist.** Candidates from mainstream and non-mainstream sources (`gtt sources --need first-hand --region XX`).
+3. **Shortlist.** Mainstream baseline first (rule 0), then candidates from non-mainstream and local sources
+   (`gtt sources --need first-hand --region XX`).
    For each: nearest comparable from their history, downside search, conditions on their dates (`gtt sky`,
    `gtt weather`, `gtt dates` for holidays and long weekends, `gtt season <place> --date` for safari/pass/festival
    closures), access (permits, last-mile transport, booking-open dates; `gtt sources --need official --region XX` and

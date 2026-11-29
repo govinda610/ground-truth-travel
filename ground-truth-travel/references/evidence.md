@@ -13,6 +13,14 @@
 
 Set `owner_benefits: true` when the source gains if you believe it.
 
+**What counts as first-hand:** the writer visited and shows it: a date or season, what they paid or how they got
+there, something specific only a visitor would know, ideally a downside. Not first-hand: travel blogs with booking or
+affiliate links, "top 10" lists, Quora answers without a visit, influencer posts (assume paid), AI summaries, the
+business's own pages. Those are `marketing` (or hearsay) whatever they say.
+
+**Sensory claims** ("glows", "magical", "silver", "breathtaking") are never graded above C on their own: confirm the
+conditions behind them (moon, lights, crowds, season) by calculation or official data, and say what eyes actually see.
+
 ## Grades (enforced by `gtt check`)
 
 | Grade | Rule | Shown as |

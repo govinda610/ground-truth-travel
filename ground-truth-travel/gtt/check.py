@@ -332,10 +332,16 @@ def _check_claims(r: Report, trip: dict) -> None:
             refs.add(f"{d.get('date')}#{n}")
             if it.get("cost"):
                 costly.add(f"{d.get('date')}#{n}")
+    from .fetch import SUPERLATIVES
     for c in trip.get("claims", []):
         where = f"claim {c.get('id') or c.get('text', '')[:40]}"
         allowed = allowed_grade(c)
         stated = (c.get("grade") or "D").upper()
+        hype = SUPERLATIVES.findall(c.get("text", ""))
+        if hype and allowed in "CD":
+            r.add("error", "hype_as_fact", where, f"uses {', '.join(sorted({h.lower() for h in hype}))} on {allowed}-grade evidence",
+                  "restate it as what the traveller will actually see on their dates (calculated conditions, crowds, lights) "
+                  "and label the original as marketing")
         if GRADES.index(stated) < GRADES.index(allowed):
             r.add("error", "grade_inflated", where, f"graded {stated} but evidence supports {allowed}",
                   "lower the grade or add independent first-hand sources from the last 12 months")
