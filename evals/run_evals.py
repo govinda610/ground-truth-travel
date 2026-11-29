@@ -45,6 +45,10 @@ def turn(run_dir: Path, model: str, arm: str, text: str, first: bool, memory: st
     if not first:
         cmd.append("--continue")
     cmd.append(text)
+    # Eval agents must never read or write the user's real memory (an agent without a memory tool went looking).
+    if shutil.which("sandbox-exec"):
+        mem = Path("~/.pi/memory").expanduser()
+        cmd = ["sandbox-exec", "-p", f'(version 1)(allow default)(deny file-read* file-write* (subpath "{mem}"))'] + cmd
     t0 = time.time()
     try:
         r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=TURN_TIMEOUT)
