@@ -86,6 +86,8 @@ def run_one(task: dict, arm: str) -> dict:
     for f in task.get("files", []):  # planted evidence the user "has in this folder"
         shutil.copy(root / f, run_dir / "work" / Path(f).name)
     log = {"task": task["id"], "arm": arm, "model": model, "turns": []}
+    root_s = str(HERE.parent)
+    task = json.loads(json.dumps(task).replace("{repo}", root_s))  # fixture paths are stored relative to the repo
     msgs = [task["prompt"]]
     out, secs = turn(run_dir, model, arm, task["prompt"], True, mem)
     log["turns"].append({"user": task["prompt"], "assistant": out, "seconds": round(secs)})

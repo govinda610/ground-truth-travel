@@ -244,9 +244,9 @@ class Seasons(unittest.TestCase):
 class HotelParsing(unittest.TestCase):
     def test_goibibo_offer_is_not_a_price(self):
         from gtt.hotels import _parse_goibibo
-        r = _parse_goibibo({"link": "x", "text": "3 | Hotel | 100 Ratings | 4.2 | /5 | Praveg Resort | Dholavira | ₹2158 off | Pay"})
+        r = _parse_goibibo({"link": "x", "text": "3 | Hotel | 100 Ratings | 4.2 | /5 | Saltpan Retreat | Khavda | ₹2158 off | Pay"})
         self.assertIsNone(r["price"])
-        self.assertEqual(r["name"], "Praveg Resort")
+        self.assertEqual(r["name"], "Saltpan Retreat")
 
 
 class RedditQueries(unittest.TestCase):
@@ -262,7 +262,7 @@ class NameMatching(unittest.TestCase):
     def test_real_names_match_invented_ones_dont(self):
         from gtt.places import _matches
         self.assertTrue(_matches("Little Rann Wild Ass Sanctuary, Gujarat, India", "Little Rann Of Kutch - Wild life sanctuary"))
-        self.assertTrue(_matches("Time Square Club Resort & Spa, Bhuj", "Time Square Club Resort & Spa"))
+        self.assertTrue(_matches("Clocktower Club Resort & Spa, Bhuj", "Clocktower Club Resort & Spa"))
         self.assertFalse(_matches("Lakeshore Mahal Grand, Udaipur", "Wyndham Grand Udaipur Palace"))
         self.assertFalse(_matches("Zostel Kutch", "Zostel Goa (Anjuna)"))
         self.assertFalse(_matches("Zzqx Imaginary Lodge, Bhuj", "FLOATING DECK RESORT"))

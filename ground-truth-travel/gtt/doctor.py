@@ -69,7 +69,7 @@ def doctor(quick: bool = False) -> dict:
         setup.append("no internet from scripts: on Claude desktop/claude.ai the sandbox blocks most sites; use a local agent, "
                      "or let the host's own web tools fetch and pass files to gtt")
     if not routes_key() and not os.environ.get("GTT_ROUTES_KEYCHAIN"):
-        for svc in ("pi-maps", "gtt-routes", "google-maps"):  # well-known keychain services; nothing is printed
+        for svc in ("gtt-google-maps", "google-maps"):  # conventional keychain names; set yours with gtt config
             os.environ["GTT_ROUTES_KEYCHAIN"] = svc
             if routes_key():
                 break
