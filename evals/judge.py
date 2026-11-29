@@ -87,8 +87,11 @@ def summarise() -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--redo", action="store_true")
+    ap.add_argument("--runs", default="", help="comma list of run names to (re)judge")
     a = ap.parse_args()
     dirs = [d for d in RUNS.glob("*-*") if (d / "transcript.md").exists() and (a.redo or not (d / "verdict.json").exists())]
+    if a.runs:
+        dirs = [d for d in RUNS.glob("*-*") if d.name in a.runs.split(",") and (d / "transcript.md").exists()]
     random.shuffle(dirs)  # judge order doesn't follow arm order
     for d in dirs:
         r = judge_one(d)

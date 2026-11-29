@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from .util import load_json_file, parse_date
+from .util import GttError, load_json_file, parse_date
 
 # Room tax rules by country. Each rule: (max tariff per night or None, rate). Sources and the date checked are
 # returned with the result so a stale rule is visible. Add countries as trips need them.
@@ -18,7 +18,7 @@ STAY_TAX = {
         "checked": "2026-11-27",
     },
 }
-DEFAULT_FOREX_MARKUP = 0.035  # typical Indian card markup on foreign-currency spend; zero-markup cards override
+DEFAULT_FOREX_MARKUP = 0.03  # typical card markup on foreign-currency spend; set card_forex_markup per traveller (0 for zero-markup cards)
 
 
 def stay_tax_rate(country: str, per_night: float) -> tuple[float, list[str]]:
@@ -87,6 +87,21 @@ def trip_cost(trip: dict) -> dict:
     if budget:
         out["budget"] = budget
         out["over_budget_by"] = round(total - budget) if total > budget else 0
+    if currency != home:
+        try:
+            from .fx import rates
+            r = rates(currency)
+            rate = r["rates"][home.upper()]
+            out["home_currency"] = home
+            out["total_in_home_currency"] = round(total * rate)
+            out["fx"] = {"rate": rate, "updated": r["updated"], "source": r["source"]}
+            if budget and trip.get("budget", {}).get("currency", home) == home:
+                budget_local = budget / rate
+                out["over_budget_by"] = round(total - budget_local) if total > budget_local else 0
+                out["budget"] = round(budget_local)
+                out["notes"].append(f"budget {budget:,} {home} = {round(budget_local):,} {currency} at today's rate")
+        except (GttError, KeyError) as e:
+            out["notes"].append(f"no live rate for {currency}->{home}: convert by hand ({e})")
     return out
 
 

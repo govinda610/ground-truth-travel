@@ -16,9 +16,16 @@ about 15 lines per person. `gtt profile card trip.json --name <name>` prints the
 - one-line verdicts after each trip: "<place> (<month year>): not worth it - felt like home"
 - corrections: "don't suggest X", "Y was wrong because Z"
 
+## Where (hard rule)
+
+Only through the host app's own memory feature. If it has none, or it's switched off, show the proposed lines and let
+the user keep them (profile card). **Never write into another tool's files or database** (e.g. a memory app's SQLite
+file or notes folder), even if you can find them: that's someone else's data.
+
 ## When
 
-- Save only what the user stated, or what a post-trip review concluded. Ask once before saving anything you inferred.
+- Propose the lines first and save only after the user agrees. Save what the user stated or a post-trip review
+  concluded; check post-trip lessons against what was actually planned.
 - Replace an older line on the same topic instead of adding a new one.
 - At intake: recall the lines, show them in 2-3 lines, ask "still true?". What the user says now always wins.
 

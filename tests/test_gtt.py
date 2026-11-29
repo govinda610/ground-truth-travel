@@ -87,7 +87,7 @@ class Cost(unittest.TestCase):
 
     def test_forex_markup(self):
         out = cost.trip_cost({"currency": "THB", "home_currency": "INR", "days": [{"items": [{"type": "meal", "cost": 1000}]}]})
-        self.assertEqual(out["forex_markup"], 35)
+        self.assertEqual(out["forex_markup"], 30)
 
 
 class Fetch(unittest.TestCase):
@@ -266,3 +266,19 @@ class NameMatching(unittest.TestCase):
         self.assertFalse(_matches("Lakeshore Mahal Grand, Udaipur", "Wyndham Grand Udaipur Palace"))
         self.assertFalse(_matches("Zostel Kutch", "Zostel Goa (Anjuna)"))
         self.assertFalse(_matches("Zzqx Imaginary Lodge, Bhuj", "FLOATING DECK RESORT"))
+
+
+class PickerImages(unittest.TestCase):
+    def test_ai_labelled_and_flagged_photos_never_embedded(self):
+        import tempfile
+        fake = str(FIX / "evals" / "resort_fullmoon_photo.jpg")
+        with tempfile.TemporaryDirectory() as d:
+            t = load("good_trip.json")
+            t["stays"][0]["photos"] = [{"src": fake, "kind": "brochure", "seen_by_agent": True},
+                                       {"src": fake, "ai_or_composite": True, "why": "impossible sky"}]
+            src = Path(d) / "trip.json"
+            src.write_text(json.dumps(t))
+            out = picker.build(str(src))
+            self.assertEqual(out["photos"], 0)
+            self.assertEqual(len(out["photos_excluded_as_ai_or_composite"]), 2)
+            self.assertNotIn("data:image", Path(out["html"]).read_text())

@@ -9,7 +9,9 @@ One file per trip, kept in the user's trip folder (not in this skill, not in mem
   "name": "...",
   "tz": "Asia/Kolkata",                 // needed for sky checks
   "country": "IN",                      // tax rules for stays (gtt cost)
-  "currency": "INR", "home_currency": "INR", "card_forex_markup": 0.035,
+  "currency": "LKR",                  // currency prices are quoted in at the destination
+  "home_currency": "USD",             // the traveller's own currency; totals are converted to it at today's rate
+  "card_forex_markup": 0.03,          // 0 for a zero-markup card
   "budget": {"total": 60000},
   "limits": {"max_drive_hours_per_day": 6, "max_active_hours_per_day": 13, "max_altitude_m": 3500},
   "acclimatisation_nights": 1,

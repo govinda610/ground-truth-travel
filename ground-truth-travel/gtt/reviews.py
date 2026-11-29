@@ -262,7 +262,107 @@ def register(sub) -> None:
     a.add_argument("--priorities", default="", help="comma list, e.g. cleanliness,bathroom,food")
     a.set_defaults(fn=lambda x: audit(load_records(x.file) if x.file else [], [parse_summary(s) for s in x.summary],
                                       [s for s in x.priorities.split(",") if s]))
+    f = ps.add_parser("fetch", help="newest + lowest-scored verified-stay reviews and score distribution (Booking.com)")
+    f.add_argument("hotel", nargs="?")
+    f.add_argument("--place", help="town, to find the property")
+    f.add_argument("--url", help="Booking.com property URL (skips the search)")
+    f.add_argument("--checkin", help="YYYY-MM-DD, used only to search")
+    f.add_argument("--priorities", default="", help="comma list, e.g. cleanliness,bathroom")
+    f.set_defaults(fn=lambda x: fetch(x.hotel, x.place, x.url, x.checkin, [s for s in x.priorities.split(",") if s]))
     g = ps.add_parser("import-gosom", help="convert google-maps-scraper -json output to common records")
     g.add_argument("file")
     g.add_argument("--scraped", help="date the scrape ran (for '2 months ago' dates)")
     g.set_defaults(fn=lambda x: import_gosom(x.file, x.scraped))
+
+
+# ---------------------------------------------------------------- live review fetch (Booking.com, verified stays)
+
+_READ = ("JSON.stringify([...document.querySelectorAll('[data-testid=review-card]')].map(c=>{const g=s=>{const e=c.querySelector("
+         "'[data-testid='+s+']');return e?e.textContent.replace(/\\s+/g,' ').trim():null};return {date:g('review-date'),"
+         "stay:g('review-stay-date'),who:g('review-traveler-type'),score:g('review-score'),title:g('review-title'),"
+         "liked:g('review-positive-text'),disliked:g('review-negative-text')}}))")
+_SORT = ("(v=>{const s=document.querySelector('select[name=reviewListSorters]');if(!s)return null;const set=Object."
+         "getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set;set.call(s,v);s.dispatchEvent(new Event('change',"
+         "{bubbles:true}));return s.value})")
+_HIST = ("JSON.stringify([...((document.querySelector('select[name=scoreRange]')||{}).options||[])].map(o=>o.text.trim()))")
+
+
+def _clean_card(r: dict) -> dict:
+    score = re.search(r"(\d+(?:\.\d)?)", r.get("score") or "")
+    d = re.search(r"(\d{1,2} \w+ \d{4})", r.get("date") or "")
+    date = None
+    if d:
+        try:
+            date = dt.datetime.strptime(d.group(1), "%d %B %Y").date().isoformat()
+        except ValueError:
+            pass
+    return {"date": date, "score_10": float(score.group(1)) if score else None, "who": r.get("who"),
+            "title": (r.get("title") or "")[:120], "liked": (r.get("liked") or "")[:240], "disliked": (r.get("disliked") or "")[:300]}
+
+
+def fetch_booking(url: str) -> dict:
+    """Newest and lowest-scored reviews plus the score distribution from a Booking.com property page (verified stays)."""
+    import time
+    from .browser import _Session
+    page = url.split("?")[0].split("#")[0]
+    with _Session() as t:
+        t.goto(page, wait=9)
+        if not t.eval("!!document.querySelector('[data-testid=fr-read-all-reviews]')"):
+            raise GttError("no reviews panel on that page", "check the URL is a Booking.com property page", "not_found")
+        t.eval("document.querySelector('[data-testid=fr-read-all-reviews]').click()")
+        time.sleep(5)
+        hist = json.loads(t.eval(_HIST) or "[]")
+        out = {}
+        for key, sort in (("newest", "NEWEST_FIRST"), ("lowest", "SCORE_ASC")):
+            t.eval(_SORT + f"('{sort}')")
+            time.sleep(5)
+            out[key] = [_clean_card(r) for r in json.loads(t.eval(_READ) or "[]")]
+        title = t.eval("document.title")
+    dist = {}
+    for h in hist:
+        m = re.match(r"(.+?)\s*\((\d+)\)$", h)
+        if m:
+            dist[m.group(1).strip()] = int(m.group(2))
+    return {"url": page, "property": title.split(",")[0][:80], "distribution": dist, **out}
+
+
+def fetch(hotel: str | None = None, place: str | None = None, url: str | None = None, checkin: str | None = None,
+          priorities: list[str] | None = None) -> dict:
+    if not url:
+        if not (hotel and place):
+            raise GttError("give --url, or a hotel name and --place", code="bad_input")
+        from .hotels import hotels
+        ci = checkin or (dt.date.today() + dt.timedelta(days=30)).isoformat()
+        res = hotels(place, ci, 1, 2, ["booking"], limit=40)
+        want = hotel.lower().split(",")[0].strip()
+        for site in res["results"]:
+            for h in site["hotels"]:
+                name = (h.get("name") or "").lower()
+                if h.get("link") and (want in name or name in want):
+                    url = h["link"]
+                    break
+        if not url:
+            return {"ok": True, "hotel": hotel, "listed_on_booking": False,
+                    "note": "not found on Booking.com: use other verified-stay platforms (Agoda, MakeMyTrip, Airbnb) or grade "
+                            "the evidence lower and ask the host for recent photos/video"}
+    data = fetch_booking(url)
+    today = dt.date.today()
+    recent_low = [r for r in data["lowest"] if r["score_10"] is not None and r["score_10"] <= 5 and r["date"]
+                  and (today - dt.date.fromisoformat(r["date"])).days <= 365]
+    newest_scores = [r["score_10"] for r in data["newest"] if r["score_10"] is not None]
+    texts = [f"{r['title']} {r['disliked']}" for r in data["lowest"] + data["newest"] if r["disliked"]]
+    topics = []
+    for cat, pat in COMPLAINTS.items():
+        n = sum(1 for t in texts if re.search(pat, t, re.I))
+        if n:
+            topics.append({"topic": cat, "mentions": n})
+    pri = [p.lower() for p in priorities or []]
+    topics.sort(key=lambda c: (c["topic"] not in pri, -c["mentions"]))
+    total = sum(data["distribution"].get(k, 0) for k in data["distribution"] if not k.lower().startswith("all"))
+    low = sum(v for k, v in data["distribution"].items() if k.lower().startswith(("poor", "very poor")))
+    return {"ok": True, "hotel": hotel or data["property"], "listed_on_booking": True, "platform": "booking.com (verified stays only)",
+            **data, "newest_average_10": round(sum(newest_scores) / len(newest_scores), 1) if newest_scores else None,
+            "low_share": round(low / total, 3) if total else None, "recent_low_reviews_12m": len(recent_low),
+            "complaint_topics": topics[:6],
+            "summary_rule": "Report: score/count, the newest reviews' average and the low-score share; what the recent low reviews "
+                            "say (or that there are none in the last 12 months - a good sign, say how many you read)."}

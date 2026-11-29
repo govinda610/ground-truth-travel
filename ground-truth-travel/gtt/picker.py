@@ -39,6 +39,12 @@ def _options(trip: dict) -> list[dict]:
     return opts
 
 
+def _ai_labels(raw: bytes) -> list[str]:
+    """AI/provenance labels inside the file (IPTC DigitalSourceType, generator names, C2PA AI assertions)."""
+    from .image import AI_MARKERS
+    return sorted({v for k, v in AI_MARKERS.items() if k in raw})
+
+
 def _embed(photo: dict, base: Path) -> dict | None:
     """Photo -> data URI (so the page works offline and links can't expire). Max 600 KB each."""
     import base64
@@ -61,6 +67,11 @@ def _embed(photo: dict, base: Path) -> dict | None:
             mime = mimetypes.guess_type(str(f))[0] or "image/jpeg"
     except (GttError, OSError):
         return None
+    if photo.get("ai_or_composite"):  # the agent looked and judged it fake: never embed
+        return {"excluded": True, "src": src, "why": photo.get("why") or "judged AI-generated or composite by the agent"}
+    ai = _ai_labels(raw)
+    if ai:
+        return {"excluded": True, "src": src, "why": "; ".join(ai)}
     return {"data": f"data:{mime};base64,{base64.b64encode(raw).decode()}", "kind": photo.get("kind", "unknown"),
             "source": photo.get("source") or (src if src.startswith("http") else ""), "date": photo.get("date"),
             "seen_by_agent": bool(photo.get("seen_by_agent"))}
@@ -102,11 +113,12 @@ def build(trip_path: str, out: str | None = None, photos: dict | None = None) ->
         "route": _route(trip),
     }
     base = Path(trip_path).expanduser().resolve().parent
-    skipped = 0
+    skipped, excluded = 0, []
     for o in data["options"]:
-        pics = [_embed(ph, base) for ph in (o["meta"].get("photos") or [])[:4]]
+        pics = [_embed(ph, base) for ph in (o["meta"].get("photos") or [])[:6]]
         skipped += sum(1 for x in pics if x is None)
-        o["photos"] = [x for x in pics if x]
+        excluded += [{"option": o["name"], **x} for x in pics if x and x.get("excluded")]
+        o["photos"] = [x for x in pics if x and not x.get("excluded")][:4]
         o["meta"] = {k: v for k, v in o["meta"].items() if k != "photos"}
     page = TEMPLATE.read_text().replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False)).replace(
         "__TITLE__", html.escape(data["name"]))
@@ -115,6 +127,9 @@ def build(trip_path: str, out: str | None = None, photos: dict | None = None) ->
     unseen = sum(1 for o in data["options"] for ph in o["photos"] if not ph["seen_by_agent"])
     return {"ok": True, "html": str(out), "options": len(data["options"]), "travellers": data["travellers"],
             "photos": sum(len(o["photos"]) for o in data["options"]), "photos_skipped": skipped,
+            "photos_excluded_as_ai_or_composite": excluded,
+            "photo_rule": "only photos you have looked at (seen_by_agent: true) and traced to a real visitor where possible; "
+                          "mark fakes with ai_or_composite: true so they are never shown",
             "photos_not_viewed_by_agent": unseen, "route_stops": len(data["route"]["stops"]),
             "how": "open the file in a browser; each traveller votes; 'Export choices' downloads a JSON file for the agent"}
 
