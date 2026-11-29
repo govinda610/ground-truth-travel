@@ -256,3 +256,13 @@ class RedditQueries(unittest.TestCase):
         self.assertEqual(len(_keywords("the best place to visit in India")), 1)  # one single-word query, never the phrase
         self.assertNotIn(" ", _keywords("the best place to visit in India")[0])
         self.assertEqual(_keywords("Taj Mahal"), ["Taj", "Mahal"])
+
+
+class NameMatching(unittest.TestCase):
+    def test_real_names_match_invented_ones_dont(self):
+        from gtt.places import _matches
+        self.assertTrue(_matches("Little Rann Wild Ass Sanctuary, Gujarat, India", "Little Rann Of Kutch - Wild life sanctuary"))
+        self.assertTrue(_matches("Time Square Club Resort & Spa, Bhuj", "Time Square Club Resort & Spa"))
+        self.assertFalse(_matches("Lakeshore Mahal Grand, Udaipur", "Wyndham Grand Udaipur Palace"))
+        self.assertFalse(_matches("Zostel Kutch", "Zostel Goa (Anjuna)"))
+        self.assertFalse(_matches("Zzqx Imaginary Lodge, Bhuj", "FLOATING DECK RESORT"))

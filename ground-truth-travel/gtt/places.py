@@ -46,7 +46,15 @@ def _tokens(text: str) -> set:
 def _matches(query: str, name: str) -> bool:
     """The result's name must contain the distinctive words of the query, or vice versa."""
     q, n = _tokens(query), _tokens(name)
-    return bool(q) and bool(n) and (q <= n or n <= q)
+    if not q or not n:
+        return False
+    if q <= n or n <= q:
+        return True
+    q = _tokens(query.split(",")[0])  # the name itself, without town/state, which nearby places share
+    # most of the result's distinctive words appear in the query ("Indian Wild Ass Sanctuary" for "Little Rann Wild Ass
+    # Sanctuary, Gujarat"): a match. Unrelated nearby places share at most a word or two and fail this.
+    shared = n & q
+    return len(shared) >= 2 and len(shared) / len(n) >= 0.6
 
 
 def _shape(p: dict) -> dict:
@@ -81,8 +89,10 @@ def search(query: str, level: str = "basic", limit: int = 5, near: str | None = 
     fields, sku = LEVELS[level]
     cache_key = f"{level}|{query}|{near}|{limit}"
     hit = cache_get("places", cache_key, 7 * 86400 if level != "reviews" else 86400)
-    if hit:
-        return {**hit, "cached": True}
+    if hit and "raw" in hit:  # re-apply the current name matching to cached raw results
+        named = [r for r in hit["raw"] if _matches(query, r.get("name") or "")]
+        return {"ok": True, "provider": "google_places", "level": level, "query": query, "results": named, "cached": True,
+                "name_mismatches_dropped": [{"name": r.get("name"), "address": r.get("address")} for r in hit["raw"] if r not in named][:3]}
     body = {"textQuery": query, "pageSize": max(1, min(limit, 20))}
     if near:
         lat, lon = (float(x) for x in near.split(","))
@@ -94,7 +104,7 @@ def search(query: str, level: str = "basic", limit: int = 5, near: str | None = 
     # Google's text search returns nearby places when nothing matches the name: those are not matches.
     out = {"ok": True, "provider": "google_places", "level": level, "query": query, "results": named,
            "name_mismatches_dropped": [{"name": r.get("name"), "address": r.get("address")} for r in shaped if r not in named][:3]}
-    cache_put("places", cache_key, out)
+    cache_put("places", cache_key, {**out, "raw": shaped})
     return out
 
 

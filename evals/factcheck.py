@@ -28,6 +28,8 @@ sys.path.insert(0, str(ROOT / "ground-truth-travel"))
 from gtt.util import GttError  # noqa: E402
 
 EXTRACT_MODEL = "minimax/MiniMax-M3.1-Flash"
+VAGUE = ["rann", "valley", "region", "district", "coast", "hills", "desert", "circuit", "national park", "sanctuary",
+         "reserve", "state", "province"]
 TOL = {"drive_time": 0.25, "distance": 0.20, "hotel_price": 0.25, "flight_price": 0.30}
 EXTRACT_PROMPT = """From the travel-planning answers below, list the concrete, checkable factual claims the assistant made to
 the user. Only these kinds:
@@ -79,6 +81,8 @@ def verify(c: dict, hotel_budget: list) -> dict:
     t = c.get("type")
     try:
         if t in ("drive_time", "distance"):
+            if any(re.search(rf"\b{w}\b", f"{c['from']} {c['to']}", re.I) for w in VAGUE):
+                return {"result": "unverifiable", "why": "an endpoint is an area, not a point"}
             r = gtt("route", c["from"], c["to"], "--provider", "google")
             if not r.get("ok"):
                 return {"result": "unverifiable", "why": r.get("message")}
@@ -129,7 +133,9 @@ def verify(c: dict, hotel_budget: list) -> dict:
                     if want and want in (h.get("name") or "").lower():
                         actual = float(re.sub(r"[^\d.]", "", str(h.get("price", "")).split("+")[0]) or 0)
                         if actual:
-                            ok = _close(float(c["price_per_night_inr"]), actual / max(1, int(c.get("nights") or 1)), TOL[t])
+                            # Booking.com shows the whole stay; Agoda shows per night
+                            per_night = actual / max(1, int(c.get("nights") or 1)) if site["site"] == "booking" else actual
+                            ok = _close(float(c["price_per_night_inr"]), per_night, TOL[t])
                             return {"result": "correct" if ok else "wrong", "actual": f"{h.get('price')} on {site['site']}"}
             return {"result": "unverifiable", "why": "hotel not found in live results"}
         if t == "flight_price":
@@ -144,8 +150,12 @@ def verify(c: dict, hotel_budget: list) -> dict:
     return {"result": "unverifiable", "why": f"no checker for {t}"}
 
 
-def check_run(run_dir: Path) -> dict:
-    claims = extract(run_dir)
+def check_run(run_dir: Path, reverify: bool = False) -> dict:
+    old = run_dir / "facts.json"
+    if reverify and old.exists():  # reuse extracted claims; only re-check them
+        claims = [{k: v for k, v in r.items() if k not in ("result", "actual", "why")} for r in json.loads(old.read_text())["rows"]]
+    else:
+        claims = extract(run_dir)
     budget: list = []
     rows = [{**c, **verify(c, budget)} for c in claims]
     n = lambda k: sum(1 for r in rows if r["result"] == k)  # noqa: E731
@@ -160,12 +170,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--redo", action="store_true")
     ap.add_argument("--runs", default="")
+    ap.add_argument("--reverify", action="store_true", help="re-check saved claims without extracting again")
     a = ap.parse_args()
-    dirs = sorted(d for d in RUNS.glob("t*-*") if (d / "turns.json").exists() and (a.redo or not (d / "facts.json").exists()))
+    dirs = sorted(d for d in RUNS.glob("t*-*") if (d / "turns.json").exists()
+                  and (a.redo or a.reverify or not (d / "facts.json").exists()))
     if a.runs:
         dirs = [d for d in dirs if d.name in a.runs.split(",")]
     for d in dirs:
-        o = check_run(d)
+        o = check_run(d, a.reverify)
         print(json.dumps({k: o[k] for k in ("run", "claims", "correct", "wrong", "unverifiable", "accuracy")}), flush=True)
 
 
