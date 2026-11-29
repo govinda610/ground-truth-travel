@@ -17,6 +17,23 @@ already seen.** It works in Claude Code, Codex, Pi and Google Antigravity (any a
 
 ---
 
+## Why I built this
+
+For our first wedding anniversary, my wife and I asked an AI where we should go. It suggested Ranthambhore, on the
+strength of glowing write-ups that turned out to be mostly hype. It wasn't the first time. When we planned Sri Lanka,
+it sent us to an elephant safari near Sigiriya. Elephants are rare and exotic on the internet, but we're from India
+and had just come back from Kaziranga, a far better safari. Along the way it also trusted fake reviews, gave us drive
+times and day plans that couldn't work, and recommended places that didn't exist.
+
+So I started checking everything myself: Reddit threads, Google Maps, booking sites, review dates. I built pages like
+this one, so we could vote on options together:
+
+<p align="center"><img src="docs/images/hand-built-planner.webp" alt="A hand-built trip planner: dark header, filters for budget and dates, and four destination cards with photo carousels, rank, score out of 100 and votes; our names and home city are blurred" width="88%"><br><sub>One of the planners I built by hand (names blurred). The skill now builds a page like this for any trip.</sub></p>
+
+This skill is that checking, written down so any AI agent does it for you. It calculates real drive times and the
+actual moon on your dates, reads reviews from verified stays, confirms places are open, and judges every suggestion
+against *your* home and past trips, not a foreign tourist's.
+
 ## The problem
 
 <p align="center"><img src="docs/images/problem.webp" alt="Four promise-versus-reality panels: a glowing 5-star badge vs identical review cards under a magnifying glass; an exotic camel postcard vs the same camel next to a home; a short road with a small clock vs a long winding road with a bigger clock; a lit shop vs the same shop shuttered" width="100%"></p>
