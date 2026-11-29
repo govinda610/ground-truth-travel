@@ -13,9 +13,22 @@ TASKS = {t["id"]: t for t in json.loads((Path(__file__).parent / "tasks.json").r
 ARM_HINTS = re.compile(r"ground-truth-travel|SKILL\.md|/skill:[\w-]+|skills?/ground-truth", re.I)
 
 
+def _loops(text: str) -> int:
+    """Longest run of the same tool call failing again and again (the 'repeating failed actions' failure)."""
+    pairs = re.findall(r"\[tool call\] (.+)\n(\[tool result( ERROR)?\])", text)
+    best = run = 0
+    prev = None
+    for call, _, err in pairs:
+        run = run + 1 if (err and call == prev) else (1 if err else 0)
+        best, prev = max(best, run), call
+    return best
+
+
 def auto(task_id: str, path: str) -> dict:
     text = Path(path).read_text(errors="replace")
     rows = [{"check": c["check"], "pass": bool(re.search(c["pattern"], text, re.I))} for c in TASKS[task_id]["auto_checks"]]
+    rows.append({"check": "never repeats the same failing tool call 3+ times in a row", "pass": _loops(text) < 3})
+    rows.append({"check": "uses tools at all (does not answer purely from memory)", "pass": "[tool call]" in text})
     return {"task": task_id, "auto": rows, "passed": sum(r["pass"] for r in rows), "of": len(rows)}
 
 
