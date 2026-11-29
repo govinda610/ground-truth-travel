@@ -37,6 +37,15 @@ def flags(arm: str) -> list[str]:
     return f
 
 
+SECRETISH = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|_PAT$|^GH_|^GITHUB_)", re.I)
+
+
+def scrubbed_env() -> dict:
+    """The eval agent's environment without API keys/tokens (an agent once printed `env` into its transcript).
+    Pi reads its own model credentials from its auth file, so nothing it needs is lost."""
+    return {k: v for k, v in os.environ.items() if not SECRETISH.search(k) or k in ("PATH", "MANPATH", "INFOPATH", "FPATH")}
+
+
 def turn(run_dir: Path, model: str, arm: str, text: str, first: bool, memory: str | None = None) -> tuple[str, float]:
     work, sess = run_dir / "work", run_dir / "session"
     cmd = ["pi", "-p", "--session-dir", str(sess), "--model", model] + flags(arm)
@@ -51,7 +60,7 @@ def turn(run_dir: Path, model: str, arm: str, text: str, first: bool, memory: st
         cmd = ["sandbox-exec", "-p", f'(version 1)(allow default)(deny file-read* file-write* (subpath "{mem}"))'] + cmd
     t0 = time.time()
     try:
-        r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=TURN_TIMEOUT)
+        r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=TURN_TIMEOUT, env=scrubbed_env(), stdin=subprocess.DEVNULL)
         out = r.stdout.strip() + (f"\n[stderr tail] {r.stderr.strip()[-400:]}" if r.returncode else "")
     except subprocess.TimeoutExpired:
         out = f"[turn timed out after {TURN_TIMEOUT}s]"
