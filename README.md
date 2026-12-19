@@ -19,9 +19,9 @@ already seen.** It works in Claude Code, Codex, Pi and Google Antigravity (any a
 
 ## Why I built this
 
-For our first wedding anniversary, my wife and I asked an AI where we should go. It suggested Ranthambhore, on the
-strength of glowing write-ups that turned out to be mostly hype. It wasn't the first time. When we planned Sri Lanka,
-it sent us to an elephant safari near Sigiriya. Elephants are rare and exotic on the internet, but we're from India
+For our first wedding anniversary, my wife and I asked an AI where we should go. It suggested the Rann Utsav in Kutch,
+for the white salt desert "glowing" under the full moon, on the strength of write-ups that turned out to be mostly
+hype. It wasn't the first time. When we planned Sri Lanka, it sent us to an elephant safari near Sigiriya. Elephants are rare and exotic on the internet, but we're from India
 and had just come back from Kaziranga, a far better safari. Along the way it also trusted fake reviews, gave us drive
 times and day plans that couldn't work, and recommended places that didn't exist.
 
